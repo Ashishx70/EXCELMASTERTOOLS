@@ -81,42 +81,119 @@
     const cleanerState = {
         activeTab: 'tab-sale-purchase',
         salePurSubTab: 'summary', // 'summary', 'details', 'all'
-        detailsCat: 'aj_my_fk', // 'aj_my_fk', 'az', 'both'
+        summaryCat: 'aj_my_fk', // 'aj_my_fk', 'aj', 'my', 'fk', 'az'
+        detailsCat: 'aj_my_fk', // 'aj_my_fk', 'aj', 'my', 'fk', 'az'
+        cnCat: 'aj_my_fk', // 'aj_my_fk', 'aj', 'my', 'fk'
+        dnCat: 'aj_my_fk', // 'aj_my_fk', 'aj', 'my', 'fk'
         lastProcessedSlotIds: [], // Track slots cleaned in latest batch for surgical memory wiping
         cleanedFiles: [],
         zipBlob: null,
         zipBlobUrl: null,
         zipFilename: '',
         slots: {
-            // Part 1: Sales & Purchase Summary Registers (4 Files)
-            s3: { file: null, regType: 'sale_erp', name: 'ERP Sales Register (Summary)', cleanName: 'Cleaned_ERP_Sales_Summary' },
-            s2: { file: null, regType: 'sale_zoho', name: 'Zoho Sales Register (Summary)', cleanName: 'Cleaned_Zoho_Sales_Summary' },
-            p3: { file: null, regType: 'purchase_erp', name: 'ERP Purchase Register (Summary)', cleanName: 'Cleaned_ERP_Purchase_Summary' },
-            p2: { file: null, regType: 'purchase_zoho', name: 'Zoho Purchase Register (Summary)', cleanName: 'Cleaned_Zoho_Purchase_Summary' },
+            // Part 1: Sales & Purchase Summary Registers (Multi-Channel)
+            s3_sum_aj_my_fk: { file: null, regType: 'sale_erp_aj_my_fk', name: 'ERP Sales Summary (AJ&MY&FK)', cleanName: 'Cleaned_ERP_Sales_Summary_AJ_MY_FK' },
+            s2_sum_aj_my_fk: { file: null, regType: 'sale_zoho_aj_my_fk', name: 'Zoho Sales Summary (AJ&MY&FK)', cleanName: 'Cleaned_Zoho_Sales_Summary_AJ_MY_FK' },
+            p3_sum_aj_my_fk: { file: null, regType: 'purchase_erp_aj_my_fk', name: 'ERP Purchase Summary (AJ&MY&FK)', cleanName: 'Cleaned_ERP_Purchase_Summary_AJ_MY_FK' },
+            p2_sum_aj_my_fk: { file: null, regType: 'purchase_zoho_aj_my_fk', name: 'Zoho Purchase Summary (AJ&MY&FK)', cleanName: 'Cleaned_Zoho_Purchase_Summary_AJ_MY_FK' },
 
-            // Part 2A: Sales & Purchase Details Registers - AJ&MY&FK (4 Files)
-            s3_details_aj: { file: null, regType: 'sale_erp_details_aj', name: 'ERP Sales Register (Details • AJ&MY&FK)', cleanName: 'Cleaned_ERP_Sales_Details_AJ_MY_FK' },
-            s2_details_aj: { file: null, regType: 'sale_zoho_details_aj', name: 'Zoho Sales Register (Details • AJ&MY&FK)', cleanName: 'Cleaned_Zoho_Sales_Details_AJ_MY_FK' },
-            p3_details_aj: { file: null, regType: 'purchase_erp_details_aj', name: 'ERP Purchase Register (Details • AJ&MY&FK)', cleanName: 'Cleaned_ERP_Purchase_Details_AJ_MY_FK' },
-            p2_details_aj: { file: null, regType: 'purchase_zoho_details_aj', name: 'Zoho Purchase Register (Details • AJ&MY&FK)', cleanName: 'Cleaned_Zoho_Purchase_Details_AJ_MY_FK' },
+            s3_sum_aj: { file: null, regType: 'sale_erp_aj', name: 'ERP Sales Summary (AJ)', cleanName: 'Cleaned_ERP_Sales_Summary_AJ' },
+            s2_sum_aj: { file: null, regType: 'sale_zoho_aj', name: 'Zoho Sales Summary (AJ)', cleanName: 'Cleaned_Zoho_Sales_Summary_AJ' },
+            p3_sum_aj: { file: null, regType: 'purchase_erp_aj', name: 'ERP Purchase Summary (AJ)', cleanName: 'Cleaned_ERP_Purchase_Summary_AJ' },
+            p2_sum_aj: { file: null, regType: 'purchase_zoho_aj', name: 'Zoho Purchase Summary (AJ)', cleanName: 'Cleaned_Zoho_Purchase_Summary_AJ' },
 
-            // Part 2B: Sales & Purchase Details Registers - AZ (4 Files)
-            s3_details_az: { file: null, regType: 'sale_erp_details_az', name: 'ERP Sales Register (Details • AZ)', cleanName: 'Cleaned_ERP_Sales_Details_AZ' },
-            s2_details_az: { file: null, regType: 'sale_zoho_details_az', name: 'Zoho Sales Register (Details • AZ)', cleanName: 'Cleaned_Zoho_Sales_Details_AZ' },
-            p3_details_az: { file: null, regType: 'purchase_erp_details_az', name: 'ERP Purchase Register (Details • AZ)', cleanName: 'Cleaned_ERP_Purchase_Details_AZ' },
-            p2_details_az: { file: null, regType: 'purchase_zoho_details_az', name: 'Zoho Purchase Register (Details • AZ)', cleanName: 'Cleaned_Zoho_Purchase_Details_AZ' },
+            s3_sum_my: { file: null, regType: 'sale_erp_my', name: 'ERP Sales Summary (MY)', cleanName: 'Cleaned_ERP_Sales_Summary_MY' },
+            s2_sum_my: { file: null, regType: 'sale_zoho_my', name: 'Zoho Sales Summary (MY)', cleanName: 'Cleaned_Zoho_Sales_Summary_MY' },
+            p3_sum_my: { file: null, regType: 'purchase_erp_my', name: 'ERP Purchase Summary (MY)', cleanName: 'Cleaned_ERP_Purchase_Summary_MY' },
+            p2_sum_my: { file: null, regType: 'purchase_zoho_my', name: 'Zoho Purchase Summary (MY)', cleanName: 'Cleaned_Zoho_Purchase_Summary_MY' },
+
+            s3_sum_fk: { file: null, regType: 'sale_erp_fk', name: 'ERP Sales Summary (FK)', cleanName: 'Cleaned_ERP_Sales_Summary_FK' },
+            s2_sum_fk: { file: null, regType: 'sale_zoho_fk', name: 'Zoho Sales Summary (FK)', cleanName: 'Cleaned_Zoho_Sales_Summary_FK' },
+            p3_sum_fk: { file: null, regType: 'purchase_erp_fk', name: 'ERP Purchase Summary (FK)', cleanName: 'Cleaned_ERP_Purchase_Summary_FK' },
+            p2_sum_fk: { file: null, regType: 'purchase_zoho_fk', name: 'Zoho Purchase Summary (FK)', cleanName: 'Cleaned_Zoho_Purchase_Summary_FK' },
+
+            s3_sum_az: { file: null, regType: 'sale_erp_az', name: 'ERP Sales Summary (AZ)', cleanName: 'Cleaned_ERP_Sales_Summary_AZ' },
+            s2_sum_az: { file: null, regType: 'sale_zoho_az', name: 'Zoho Sales Summary (AZ)', cleanName: 'Cleaned_Zoho_Sales_Summary_AZ' },
+            p3_sum_az: { file: null, regType: 'purchase_erp_az', name: 'ERP Purchase Summary (AZ)', cleanName: 'Cleaned_ERP_Purchase_Summary_AZ' },
+            p2_sum_az: { file: null, regType: 'purchase_zoho_az', name: 'Zoho Purchase Summary (AZ)', cleanName: 'Cleaned_Zoho_Purchase_Summary_AZ' },
+
+            // Part 2: Sales & Purchase Details Registers (Multi-Channel)
+            s3_det_aj_my_fk: { file: null, regType: 'sale_erp_aj_my_fk', name: 'ERP Sales Details (AJ&MY&FK)', cleanName: 'Cleaned_ERP_Sales_Details_AJ_MY_FK' },
+            s2_det_aj_my_fk: { file: null, regType: 'sale_zoho_aj_my_fk', name: 'Zoho Sales Details (AJ&MY&FK)', cleanName: 'Cleaned_Zoho_Sales_Details_AJ_MY_FK' },
+            p3_det_aj_my_fk: { file: null, regType: 'purchase_erp_aj_my_fk', name: 'ERP Purchase Details (AJ&MY&FK)', cleanName: 'Cleaned_ERP_Purchase_Details_AJ_MY_FK' },
+            p2_det_aj_my_fk: { file: null, regType: 'purchase_zoho_aj_my_fk', name: 'Zoho Purchase Details (AJ&MY&FK)', cleanName: 'Cleaned_Zoho_Purchase_Details_AJ_MY_FK' },
+
+            s3_det_aj: { file: null, regType: 'sale_erp_aj', name: 'ERP Sales Details (AJ)', cleanName: 'Cleaned_ERP_Sales_Details_AJ' },
+            s2_det_aj: { file: null, regType: 'sale_zoho_aj', name: 'Zoho Sales Details (AJ)', cleanName: 'Cleaned_Zoho_Sales_Details_AJ' },
+            p3_det_aj: { file: null, regType: 'purchase_erp_aj', name: 'ERP Purchase Details (AJ)', cleanName: 'Cleaned_ERP_Purchase_Details_AJ' },
+            p2_det_aj: { file: null, regType: 'purchase_zoho_aj', name: 'Zoho Purchase Details (AJ)', cleanName: 'Cleaned_Zoho_Purchase_Details_AJ' },
+
+            s3_det_my: { file: null, regType: 'sale_erp_my', name: 'ERP Sales Details (MY)', cleanName: 'Cleaned_ERP_Sales_Details_MY' },
+            s2_det_my: { file: null, regType: 'sale_zoho_my', name: 'Zoho Sales Details (MY)', cleanName: 'Cleaned_Zoho_Sales_Details_MY' },
+            p3_det_my: { file: null, regType: 'purchase_erp_my', name: 'ERP Purchase Details (MY)', cleanName: 'Cleaned_ERP_Purchase_Details_MY' },
+            p2_det_my: { file: null, regType: 'purchase_zoho_my', name: 'Zoho Purchase Details (MY)', cleanName: 'Cleaned_Zoho_Purchase_Details_MY' },
+
+            s3_det_fk: { file: null, regType: 'sale_erp_fk', name: 'ERP Sales Details (FK)', cleanName: 'Cleaned_ERP_Sales_Details_FK' },
+            s2_det_fk: { file: null, regType: 'sale_zoho_fk', name: 'Zoho Sales Details (FK)', cleanName: 'Cleaned_Zoho_Sales_Details_FK' },
+            p3_det_fk: { file: null, regType: 'purchase_erp_fk', name: 'ERP Purchase Details (FK)', cleanName: 'Cleaned_ERP_Purchase_Details_FK' },
+            p2_det_fk: { file: null, regType: 'purchase_zoho_fk', name: 'Zoho Purchase Details (FK)', cleanName: 'Cleaned_Zoho_Purchase_Details_FK' },
+
+            s3_det_az: { file: null, regType: 'sale_erp_az', name: 'ERP Sales Details (AZ)', cleanName: 'Cleaned_ERP_Sales_Details_AZ' },
+            s2_det_az: { file: null, regType: 'sale_zoho_az', name: 'Zoho Sales Details (AZ)', cleanName: 'Cleaned_Zoho_Sales_Details_AZ' },
+            p3_det_az: { file: null, regType: 'purchase_erp_az', name: 'ERP Purchase Details (AZ)', cleanName: 'Cleaned_ERP_Purchase_Details_AZ' },
+            p2_det_az: { file: null, regType: 'purchase_zoho_az', name: 'Zoho Purchase Details (AZ)', cleanName: 'Cleaned_Zoho_Purchase_Details_AZ' },
+
+            // Part 3: Credit Notes (Multi-Channel)
+            c3_cn_aj_my_fk: { file: null, regType: 'credit_note_erp_aj_my_fk', name: 'ERP Credit Notes (AJ&MY&FK)', cleanName: 'Cleaned_ERP_Credit_Notes_AJ_MY_FK' },
+            c2_cn_aj_my_fk: { file: null, regType: 'credit_note_zoho_aj_my_fk', name: 'Zoho Credit Notes (AJ&MY&FK)', cleanName: 'Cleaned_Zoho_Credit_Notes_AJ_MY_FK' },
+
+            c3_cn_aj: { file: null, regType: 'credit_note_erp_aj', name: 'ERP Credit Notes (AJ)', cleanName: 'Cleaned_ERP_Credit_Notes_AJ' },
+            c2_cn_aj: { file: null, regType: 'credit_note_zoho_aj', name: 'Zoho Credit Notes (AJ)', cleanName: 'Cleaned_Zoho_Credit_Notes_AJ' },
+
+            c3_cn_my: { file: null, regType: 'credit_note_erp_my', name: 'ERP Credit Notes (MY)', cleanName: 'Cleaned_ERP_Credit_Notes_MY' },
+            c2_cn_my: { file: null, regType: 'credit_note_zoho_my', name: 'Zoho Credit Notes (MY)', cleanName: 'Cleaned_Zoho_Credit_Notes_MY' },
+
+            c3_cn_fk: { file: null, regType: 'credit_note_erp_fk', name: 'ERP Credit Notes (FK)', cleanName: 'Cleaned_ERP_Credit_Notes_FK' },
+            c2_cn_fk: { file: null, regType: 'credit_note_zoho_fk', name: 'Zoho Credit Notes (FK)', cleanName: 'Cleaned_Zoho_Credit_Notes_FK' },
+
+            // Part 4: Debit Notes (Multi-Channel)
+            d3_dn_aj_my_fk: { file: null, regType: 'debit_note_erp_aj_my_fk', name: 'ERP Debit Notes (AJ&MY&FK)', cleanName: 'Cleaned_ERP_Debit_Notes_AJ_MY_FK' },
+            d2_dn_aj_my_fk: { file: null, regType: 'debit_note_zoho_aj_my_fk', name: 'Zoho Debit Notes (AJ&MY&FK)', cleanName: 'Cleaned_Zoho_Debit_Notes_AJ_MY_FK' },
+
+            d3_dn_aj: { file: null, regType: 'debit_note_erp_aj', name: 'ERP Debit Notes (AJ)', cleanName: 'Cleaned_ERP_Debit_Notes_AJ' },
+            d2_dn_aj: { file: null, regType: 'debit_note_zoho_aj', name: 'Zoho Debit Notes (AJ)', cleanName: 'Cleaned_Zoho_Debit_Notes_AJ' },
+
+            d3_dn_my: { file: null, regType: 'debit_note_erp_my', name: 'ERP Debit Notes (MY)', cleanName: 'Cleaned_ERP_Debit_Notes_MY' },
+            d2_dn_my: { file: null, regType: 'debit_note_zoho_my', name: 'Zoho Debit Notes (MY)', cleanName: 'Cleaned_Zoho_Debit_Notes_MY' },
+
+            d3_dn_fk: { file: null, regType: 'debit_note_erp_fk', name: 'ERP Debit Notes (FK)', cleanName: 'Cleaned_ERP_Debit_Notes_FK' },
+            d2_dn_fk: { file: null, regType: 'debit_note_zoho_fk', name: 'Zoho Debit Notes (FK)', cleanName: 'Cleaned_Zoho_Debit_Notes_FK' },
 
             // Backward Compatibility aliases
-            s3_details: { file: null, regType: 'sale_erp_details_aj', name: 'ERP Sales Register (Details)', cleanName: 'Cleaned_ERP_Sales_Details' },
-            s2_details: { file: null, regType: 'sale_zoho_details_aj', name: 'Zoho Sales Register (Details)', cleanName: 'Cleaned_Zoho_Sales_Details' },
-            p3_details: { file: null, regType: 'purchase_erp_details_aj', name: 'ERP Purchase Register (Details)', cleanName: 'Cleaned_ERP_Purchase_Details' },
-            p2_details: { file: null, regType: 'purchase_zoho_details_aj', name: 'Zoho Purchase Register (Details)', cleanName: 'Cleaned_Zoho_Purchase_Details' },
+            s3: { file: null, regType: 'sale_erp_aj_my_fk', name: 'ERP Sales Register (Summary)', cleanName: 'Cleaned_ERP_Sales_Summary' },
+            s2: { file: null, regType: 'sale_zoho_aj_my_fk', name: 'Zoho Sales Register (Summary)', cleanName: 'Cleaned_Zoho_Sales_Summary' },
+            p3: { file: null, regType: 'purchase_erp_aj_my_fk', name: 'ERP Purchase Register (Summary)', cleanName: 'Cleaned_ERP_Purchase_Summary' },
+            p2: { file: null, regType: 'purchase_zoho_aj_my_fk', name: 'Zoho Purchase Register (Summary)', cleanName: 'Cleaned_Zoho_Purchase_Summary' },
 
-            // Credit Notes & Debit Notes
-            c3: { file: null, regType: 'credit_note_erp', name: 'ERP Credit Notes', cleanName: 'Cleaned_ERP_Credit_Notes' },
-            c2: { file: null, regType: 'credit_note_zoho', name: 'Zoho Credit Notes', cleanName: 'Cleaned_Zoho_Credit_Notes' },
-            d3: { file: null, regType: 'debit_note_erp', name: 'ERP Debit Notes', cleanName: 'Cleaned_ERP_Debit_Notes' },
-            d2: { file: null, regType: 'debit_note_zoho', name: 'Zoho Debit Notes', cleanName: 'Cleaned_Zoho_Debit_Notes' }
+            s3_details_aj: { file: null, regType: 'sale_erp_aj_my_fk', name: 'ERP Sales Register (Details • AJ&MY&FK)', cleanName: 'Cleaned_ERP_Sales_Details_AJ_MY_FK' },
+            s2_details_aj: { file: null, regType: 'sale_zoho_aj_my_fk', name: 'Zoho Sales Register (Details • AJ&MY&FK)', cleanName: 'Cleaned_Zoho_Sales_Details_AJ_MY_FK' },
+            p3_details_aj: { file: null, regType: 'purchase_erp_aj_my_fk', name: 'ERP Purchase Register (Details • AJ&MY&FK)', cleanName: 'Cleaned_ERP_Purchase_Details_AJ_MY_FK' },
+            p2_details_aj: { file: null, regType: 'purchase_zoho_aj_my_fk', name: 'Zoho Purchase Register (Details • AJ&MY&FK)', cleanName: 'Cleaned_Zoho_Purchase_Details_AJ_MY_FK' },
+
+            s3_details_az: { file: null, regType: 'sale_erp_az', name: 'ERP Sales Register (Details • AZ)', cleanName: 'Cleaned_ERP_Sales_Details_AZ' },
+            s2_details_az: { file: null, regType: 'sale_zoho_az', name: 'Zoho Sales Register (Details • AZ)', cleanName: 'Cleaned_Zoho_Sales_Details_AZ' },
+            p3_details_az: { file: null, regType: 'purchase_erp_az', name: 'ERP Purchase Register (Details • AZ)', cleanName: 'Cleaned_ERP_Purchase_Details_AZ' },
+            p2_details_az: { file: null, regType: 'purchase_zoho_az', name: 'Zoho Purchase Register (Details • AZ)', cleanName: 'Cleaned_Zoho_Purchase_Details_AZ' },
+
+            s3_details: { file: null, regType: 'sale_erp_aj_my_fk', name: 'ERP Sales Register (Details)', cleanName: 'Cleaned_ERP_Sales_Details' },
+            s2_details: { file: null, regType: 'sale_zoho_aj_my_fk', name: 'Zoho Sales Register (Details)', cleanName: 'Cleaned_Zoho_Sales_Details' },
+            p3_details: { file: null, regType: 'purchase_erp_aj_my_fk', name: 'ERP Purchase Register (Details)', cleanName: 'Cleaned_ERP_Purchase_Details' },
+            p2_details: { file: null, regType: 'purchase_zoho_aj_my_fk', name: 'Zoho Purchase Register (Details)', cleanName: 'Cleaned_Zoho_Purchase_Details' },
+
+            c3: { file: null, regType: 'credit_note_erp_aj_my_fk', name: 'ERP Credit Notes', cleanName: 'Cleaned_ERP_Credit_Notes' },
+            c2: { file: null, regType: 'credit_note_zoho_aj_my_fk', name: 'Zoho Credit Notes', cleanName: 'Cleaned_Zoho_Credit_Notes' },
+            d3: { file: null, regType: 'debit_note_erp_aj_my_fk', name: 'ERP Debit Notes', cleanName: 'Cleaned_ERP_Debit_Notes' },
+            d2: { file: null, regType: 'debit_note_zoho_aj_my_fk', name: 'Zoho Debit Notes', cleanName: 'Cleaned_Zoho_Debit_Notes' }
         }
     };
 
@@ -755,70 +832,108 @@
             });
         });
 
-        // Details Sub-category switching (AJ&MY&FK vs AZ vs Both)
-        const detailsCatBtns = document.querySelectorAll('.details-cat-btn');
-        const paneDetailsAj = document.getElementById('pane-details-aj');
-        const paneDetailsAz = document.getElementById('pane-details-az');
+        // Multi-Channel Switching Function (for summary, details, cn, dn)
+        function switchChannel(subtabPrefix, channel) {
+            if (subtabPrefix === 'summary') cleanerState.summaryCat = channel;
+            else if (subtabPrefix === 'details') cleanerState.detailsCat = channel;
+            else if (subtabPrefix === 'cn') cleanerState.cnCat = channel;
+            else if (subtabPrefix === 'dn') cleanerState.dnCat = channel;
 
-        function switchDetailsCat(cat) {
-            cleanerState.detailsCat = cat;
-            detailsCatBtns.forEach(b => {
-                b.classList.toggle('active', b.getAttribute('data-details-cat') === cat);
-            });
-            if (cat === 'aj_my_fk') {
-                if (paneDetailsAj) paneDetailsAj.style.display = 'block';
-                if (paneDetailsAz) paneDetailsAz.style.display = 'none';
-            } else if (cat === 'az') {
-                if (paneDetailsAj) paneDetailsAj.style.display = 'none';
-                if (paneDetailsAz) paneDetailsAz.style.display = 'block';
-            } else { // 'both'
-                if (paneDetailsAj) paneDetailsAj.style.display = 'block';
-                if (paneDetailsAz) paneDetailsAz.style.display = 'block';
+            const bar = document.querySelector(`.channel-category-bar[data-subtab="${subtabPrefix}"]`);
+            if (bar) {
+                bar.querySelectorAll('.channel-cat-btn').forEach(btn => {
+                    btn.classList.toggle('active', btn.getAttribute('data-channel') === channel);
+                });
             }
+
+            const channels = (subtabPrefix === 'cn' || subtabPrefix === 'dn')
+                ? ['aj_my_fk', 'aj', 'my', 'fk']
+                : ['aj_my_fk', 'aj', 'my', 'fk', 'az'];
+
+            channels.forEach(ch => {
+                const pane = document.getElementById(`pane-${subtabPrefix}-${ch}`);
+                if (pane) {
+                    pane.style.display = (ch === channel) ? 'block' : 'none';
+                }
+            });
         }
 
-        detailsCatBtns.forEach(btn => {
+        // Bind all channel category buttons
+        document.querySelectorAll('.channel-cat-btn').forEach(btn => {
             btn.addEventListener('click', () => {
-                const cat = btn.getAttribute('data-details-cat');
-                switchDetailsCat(cat);
+                const bar = btn.closest('.channel-category-bar');
+                const subtab = bar ? bar.getAttribute('data-subtab') : 'summary';
+                const channel = btn.getAttribute('data-channel');
+                switchChannel(subtab, channel);
             });
         });
 
-        // "Sync Files to AZ" Button: Copies files from AJ slots to AZ slots
-        const btnSyncDetails = document.getElementById('btn-sync-details-files');
-        if (btnSyncDetails) {
-            btnSyncDetails.addEventListener('click', () => {
-                syncAjFilesToAz();
-            });
-        }
+        // Sync Channel Files Function (copies primary AJ&MY&FK files into specific channels)
+        function syncChannelFiles(subtabPrefix) {
+            const channels = (subtabPrefix === 'cn' || subtabPrefix === 'dn')
+                ? ['aj', 'my', 'fk']
+                : ['aj', 'my', 'fk', 'az'];
 
-        function syncAjFilesToAz() {
-            const pairs = [
-                { src: 's3_details_aj', dst: 's3_details_az' },
-                { src: 's2_details_aj', dst: 's2_details_az' },
-                { src: 'p3_details_aj', dst: 'p3_details_az' },
-                { src: 'p2_details_aj', dst: 'p2_details_az' }
-            ];
+            let srcSlots = [];
+            let dstMap = {};
+
+            if (subtabPrefix === 'summary') {
+                srcSlots = ['s3_sum_aj_my_fk', 's2_sum_aj_my_fk', 'p3_sum_aj_my_fk', 'p2_sum_aj_my_fk'];
+                channels.forEach(ch => {
+                    dstMap[ch] = [`s3_sum_${ch}`, `s2_sum_${ch}`, `p3_sum_${ch}`, `p2_sum_${ch}`];
+                });
+            } else if (subtabPrefix === 'details') {
+                srcSlots = ['s3_det_aj_my_fk', 's2_det_aj_my_fk', 'p3_det_aj_my_fk', 'p2_det_aj_my_fk'];
+                channels.forEach(ch => {
+                    dstMap[ch] = [`s3_det_${ch}`, `s2_det_${ch}`, `p3_det_${ch}`, `p2_det_${ch}`];
+                });
+            } else if (subtabPrefix === 'cn') {
+                srcSlots = ['c3_cn_aj_my_fk', 'c2_cn_aj_my_fk'];
+                channels.forEach(ch => {
+                    dstMap[ch] = [`c3_cn_${ch}`, `c2_cn_${ch}`];
+                });
+            } else if (subtabPrefix === 'dn') {
+                srcSlots = ['d3_dn_aj_my_fk', 'd2_dn_aj_my_fk'];
+                channels.forEach(ch => {
+                    dstMap[ch] = [`d3_dn_${ch}`, `d2_dn_${ch}`];
+                });
+            }
+
+            const hasSrc = srcSlots.some(sid => cleanerState.slots[sid] && cleanerState.slots[sid].file);
+            if (!hasSrc) {
+                showToast(`No files uploaded in primary AJ&MY&FK ${subtabPrefix.toUpperCase()} slots to sync.`, 'info');
+                return;
+            }
+
             let syncedCount = 0;
-            pairs.forEach(({ src, dst }) => {
-                const srcSlot = cleanerState.slots[src];
+            srcSlots.forEach((srcId, idx) => {
+                const srcSlot = cleanerState.slots[srcId];
                 if (srcSlot && srcSlot.file) {
-                    const dstCard = document.querySelector(`.register-slot-card[data-slot="${dst}"]`);
-                    if (dstCard) {
-                        const fileMeta = dstCard.querySelector('.slot-file-meta');
-                        const filenameEl = dstCard.querySelector('.slot-filename');
-                        const filesizeEl = dstCard.querySelector('.slot-filesize');
-                        setSlotFile(dst, srcSlot.file, dstCard, fileMeta, filenameEl, filesizeEl);
-                        syncedCount++;
-                    }
+                    channels.forEach(ch => {
+                        const dstId = dstMap[ch][idx];
+                        const dstCard = document.querySelector(`.register-slot-card[data-slot="${dstId}"]`);
+                        if (dstCard) {
+                            const fileMeta = dstCard.querySelector('.slot-file-meta');
+                            const filenameEl = dstCard.querySelector('.slot-filename');
+                            const filesizeEl = dstCard.querySelector('.slot-filesize');
+                            setSlotFile(dstId, srcSlot.file, dstCard, fileMeta, filenameEl, filesizeEl);
+                            syncedCount++;
+                        }
+                    });
                 }
             });
-            if (syncedCount > 0) {
-                showToast(`Synced ${syncedCount} file(s) into AZ Details slots!`, 'success');
-            } else {
-                showToast('No files uploaded in AJ&MY&FK slots to sync.', 'info');
-            }
+
+            updateSubtabCounters();
+            showToast(`Synced ${syncedCount} file(s) across all channels!`, 'success');
         }
+
+        // Bind all Sync buttons
+        ['summary', 'details', 'cn', 'dn'].forEach(subtab => {
+            const btn = document.getElementById(`btn-sync-${subtab}-files`);
+            if (btn) {
+                btn.addEventListener('click', () => syncChannelFiles(subtab));
+            }
+        });
 
         // Slot cards file selection & drag/drop
         const slotCards = document.querySelectorAll('.register-slot-card');
@@ -833,15 +948,17 @@
             // Click card opens file picker
             card.addEventListener('click', (e) => {
                 if (e.target.closest('.btn-slot-remove')) return;
-                fileInput.click();
+                if (fileInput) fileInput.click();
             });
 
             // File selected via input
-            fileInput.addEventListener('change', (e) => {
-                if (e.target.files && e.target.files.length > 0) {
-                    setSlotFile(slotId, e.target.files[0], card, fileMeta, filenameEl, filesizeEl);
-                }
-            });
+            if (fileInput) {
+                fileInput.addEventListener('change', (e) => {
+                    if (e.target.files && e.target.files.length > 0) {
+                        setSlotFile(slotId, e.target.files[0], card, fileMeta, filenameEl, filesizeEl);
+                    }
+                });
+            }
 
             // Remove button
             if (removeBtn) {
@@ -909,53 +1026,45 @@
     }
 
     function updateSubtabCounters() {
-        const summarySlots = ['s3', 's2', 'p3', 'p2'];
-        const detailsAjSlots = ['s3_details_aj', 's2_details_aj', 'p3_details_aj', 'p2_details_aj'];
-        const detailsAzSlots = ['s3_details_az', 's2_details_az', 'p3_details_az', 'p2_details_az'];
-        const legacyDetailsSlots = ['s3_details', 's2_details', 'p3_details', 'p2_details'];
+        const channelKeys = [
+            'summary-aj_my_fk', 'summary-aj', 'summary-my', 'summary-fk', 'summary-az',
+            'details-aj_my_fk', 'details-aj', 'details-my', 'details-fk', 'details-az',
+            'cn-aj_my_fk', 'cn-aj', 'cn-my', 'cn-fk',
+            'dn-aj_my_fk', 'dn-aj', 'dn-my', 'dn-fk'
+        ];
 
-        let summaryCount = 0;
-        summarySlots.forEach(id => {
-            if (cleanerState.slots[id] && cleanerState.slots[id].file) summaryCount++;
+        let sumTotal = 0;
+        let detTotal = 0;
+
+        channelKeys.forEach(key => {
+            const pane = document.getElementById(`pane-${key}`);
+            let count = 0;
+            if (pane) {
+                pane.querySelectorAll('.register-slot-card').forEach(card => {
+                    const sid = card.getAttribute('data-slot');
+                    if (cleanerState.slots[sid] && cleanerState.slots[sid].file) {
+                        count++;
+                    }
+                });
+            }
+            const badge = document.getElementById(`badge-${key}-count`);
+            if (badge) {
+                badge.textContent = count;
+                badge.style.display = count > 0 ? 'inline-block' : 'none';
+            }
+            if (key.startsWith('summary')) sumTotal += count;
+            if (key.startsWith('details')) detTotal += count;
         });
-
-        let ajCount = 0;
-        detailsAjSlots.forEach(id => {
-            if (cleanerState.slots[id] && cleanerState.slots[id].file) ajCount++;
-        });
-
-        let azCount = 0;
-        detailsAzSlots.forEach(id => {
-            if (cleanerState.slots[id] && cleanerState.slots[id].file) azCount++;
-        });
-
-        let legacyCount = 0;
-        legacyDetailsSlots.forEach(id => {
-            if (cleanerState.slots[id] && cleanerState.slots[id].file) legacyCount++;
-        });
-
-        const detailsTotal = ajCount + azCount + legacyCount;
 
         const badgeSummary = document.getElementById('badge-summary-count');
         const badgeDetails = document.getElementById('badge-details-count');
-        const badgeDetailsAj = document.getElementById('badge-details-aj-count');
-        const badgeDetailsAz = document.getElementById('badge-details-az-count');
-
         if (badgeSummary) {
-            badgeSummary.textContent = summaryCount;
-            badgeSummary.style.display = summaryCount > 0 ? 'inline-block' : 'none';
+            badgeSummary.textContent = sumTotal;
+            badgeSummary.style.display = sumTotal > 0 ? 'inline-block' : 'none';
         }
         if (badgeDetails) {
-            badgeDetails.textContent = detailsTotal;
-            badgeDetails.style.display = detailsTotal > 0 ? 'inline-block' : 'none';
-        }
-        if (badgeDetailsAj) {
-            badgeDetailsAj.textContent = ajCount;
-            badgeDetailsAj.style.display = ajCount > 0 ? 'inline-block' : 'none';
-        }
-        if (badgeDetailsAz) {
-            badgeDetailsAz.textContent = azCount;
-            badgeDetailsAz.style.display = azCount > 0 ? 'inline-block' : 'none';
+            badgeDetails.textContent = detTotal;
+            badgeDetails.style.display = detTotal > 0 ? 'inline-block' : 'none';
         }
     }
 
@@ -1891,19 +2000,19 @@
     // Zero-RAM GST Register Cleaning Pipeline (Sequential Multi-Slot Execution)
     async function handleCleanSelectedFiles() {
         // Collect active tab / active subtab slots or all slots with files
-        let activeTabCards = Array.from(document.querySelectorAll(`#${cleanerState.activeTab} .register-slot-card`));
+        let activeTabCards = [];
         if (cleanerState.activeTab === 'tab-sale-purchase') {
             if (cleanerState.salePurSubTab === 'summary') {
-                activeTabCards = Array.from(document.querySelectorAll('#pane-sale-pur-summary .register-slot-card'));
+                activeTabCards = Array.from(document.querySelectorAll(`#pane-summary-${cleanerState.summaryCat} .register-slot-card`));
             } else if (cleanerState.salePurSubTab === 'details') {
-                if (cleanerState.detailsCat === 'aj_my_fk') {
-                    activeTabCards = Array.from(document.querySelectorAll('#pane-details-aj .register-slot-card'));
-                } else if (cleanerState.detailsCat === 'az') {
-                    activeTabCards = Array.from(document.querySelectorAll('#pane-details-az .register-slot-card'));
-                } else {
-                    activeTabCards = Array.from(document.querySelectorAll('#pane-sale-pur-details .register-slot-card'));
-                }
+                activeTabCards = Array.from(document.querySelectorAll(`#pane-details-${cleanerState.detailsCat} .register-slot-card`));
+            } else { // 'all'
+                activeTabCards = Array.from(document.querySelectorAll('#tab-sale-purchase .register-slot-card:not([style*="display: none"])'));
             }
+        } else if (cleanerState.activeTab === 'tab-credit-notes') {
+            activeTabCards = Array.from(document.querySelectorAll(`#pane-cn-${cleanerState.cnCat} .register-slot-card`));
+        } else if (cleanerState.activeTab === 'tab-debit-notes') {
+            activeTabCards = Array.from(document.querySelectorAll(`#pane-dn-${cleanerState.dnCat} .register-slot-card`));
         }
         const activeSlotsInTab = activeTabCards.map(card => card.getAttribute('data-slot'));
 

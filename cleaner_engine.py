@@ -151,95 +151,76 @@ CANDIDATE_ALIASES = {
 }
 
 # ==============================================================================
-# 2. VALIDATION & SERIES RETENTION RULES
+# 2. VALIDATION & SERIES RETENTION RULES (PER MULTI-CHANNEL DIAGRAMS)
 # ==============================================================================
 RE_EXCLUDE_R_DIGIT = re.compile(r'R\d', re.IGNORECASE)
 
-# Sales Register
-RE_SALE_AJIO = re.compile(r'^AJ27S(J)?\d', re.IGNORECASE)
-RE_SALE_MYNTRA = re.compile(r'^MY27S(Y)?\d', re.IGNORECASE)
-RE_SALE_MARKETPLACE = re.compile(r'^(FK27S|CB27S|KT27S|RZ27S|ET27S|KK27S)\d', re.IGNORECASE)
-RE_SALE_CGJ = re.compile(r'^CGJ12627', re.IGNORECASE)
-
-# Purchase Register
-RE_PUR_AJIO = re.compile(r'^AJ27P(J)?\d', re.IGNORECASE)
-RE_PUR_MYNTRA = re.compile(r'^MY27P(Y)?\d', re.IGNORECASE)
-RE_PUR_MARKETPLACE = re.compile(r'^(FK27P|CB27P|KT27P|KT2P7P|RZ27P|ET27P|KK27P)\d', re.IGNORECASE)
-RE_PUR_PGJ_CGJ = re.compile(r'^(PGJ12627|CGJ12627)', re.IGNORECASE)
-
-# Credit Notes (ERP & Zoho CN) - Strictly retain ONLY AJ27SCN, MY27SCN, FK27SCN, RCGJ12627 (or RCGJ126)
-RE_CN_SERIES = re.compile(r'^(AJ27SCN|MY27SCN|FK27SCN|RCGJ12627|RCGJ126)', re.IGNORECASE)
-
-# Debit Notes (ERP & Zoho DN) - Strictly retain ONLY AJ27PDN, MY27PDN, FK27PDN, PCGJ12627 (or PCGJ126)
-RE_DN_SERIES = re.compile(r'^(AJ27PDN|MY27PDN|FK27PDN|PCGJ12627|PCGJ126)', re.IGNORECASE)
-
-# Details Register Retention Series (AJ&MY&FK vs AZ)
-# AJ&MY&FK Details (Sales: AJ27S, MY27S, FK27S, CGJ12627; Purchase: AJ27P, MY27P, FK27P, PGJ12627 / CGJ12627)
+# Diagram 1: Sales Registers (AJ&MY&FK Group + AZ)
 RE_SALE_AJ_MY_FK = re.compile(r'^(AJ27S(J)?|MY27S(Y)?|FK27S)\d|^CGJ12627', re.IGNORECASE)
-RE_PUR_AJ_MY_FK = re.compile(r'^(AJ27P(J)?|MY27P(Y)?|FK27P)\d|^(PGJ12627|CGJ12627)', re.IGNORECASE)
-
-# AZ Details (Sales: CB27S, KT27S, RZ27S, ET27S, KK27S; Purchase: CB27P, KT27P, KT2P7P, RZ27P, ET27P, KK27P)
+RE_SALE_AJ = re.compile(r'^AJ27S(J)?\d|^CGJ12627', re.IGNORECASE)
+RE_SALE_MY = re.compile(r'^MY27S(Y)?\d|^CGJ12627', re.IGNORECASE)
+RE_SALE_FK = re.compile(r'^FK27S\d|^CGJ12627', re.IGNORECASE)
 RE_SALE_AZ = re.compile(r'^(CB27S|KT27S|RZ27S|ET27S|KK27S)\d', re.IGNORECASE)
+
+# Diagram 1: Purchase Registers (AJ&MY&FK Group + AZ)
+RE_PUR_AJ_MY_FK = re.compile(r'^(AJ27P(J)?|MY27P(Y)?|FK27P)\d|^(PGJ12627|CGJ12627)', re.IGNORECASE)
+RE_PUR_AJ = re.compile(r'^AJ27P(J)?\d|^(PGJ12627|CGJ12627)', re.IGNORECASE)
+RE_PUR_MY = re.compile(r'^MY27P(Y)?\d|^(PGJ12627|CGJ12627)', re.IGNORECASE)
+RE_PUR_FK = re.compile(r'^FK27P\d|^(PGJ12627|CGJ12627)', re.IGNORECASE)
 RE_PUR_AZ = re.compile(r'^(CB27P|KT27P|KT2P7P|RZ27P|ET27P|KK27P)\d', re.IGNORECASE)
+
+# Diagram 3: Credit Notes (AJ&MY&FK Group)
+RE_CN_AJ_MY_FK = re.compile(r'^(AJ27SCN|MY27SCN|FK27SCN|RCGJ12627|RCGJ126)', re.IGNORECASE)
+RE_CN_AJ = re.compile(r'^(AJ27SCN|RCGJ12627|RCGJ126)', re.IGNORECASE)
+RE_CN_MY = re.compile(r'^(MY27SCN|RCGJ12627|RCGJ126)', re.IGNORECASE)
+RE_CN_FK = re.compile(r'^(FK27SCN|RCGJ12627|RCGJ126)', re.IGNORECASE)
+
+# Diagram 3: Debit Notes (AJ&MY&FK Group)
+RE_DN_AJ_MY_FK = re.compile(r'^(AJ27PDN|MY27PDN|FK27PDN|PCGJ12627|PCGJ126)', re.IGNORECASE)
+RE_DN_AJ = re.compile(r'^(AJ27PDN|PCGJ12627|PCGJ126)', re.IGNORECASE)
+RE_DN_MY = re.compile(r'^(MY27PDN|PCGJ12627|PCGJ126)', re.IGNORECASE)
+RE_DN_FK = re.compile(r'^(FK27PDN|PCGJ12627|PCGJ126)', re.IGNORECASE)
+
+# Backwards compatible aliases
+RE_SALE_AJIO = RE_SALE_AJ
+RE_SALE_MYNTRA = RE_SALE_MY
+RE_SALE_MARKETPLACE = RE_SALE_AZ
+RE_SALE_CGJ = re.compile(r'^CGJ12627', re.IGNORECASE)
+RE_PUR_AJIO = RE_PUR_AJ
+RE_PUR_MYNTRA = RE_PUR_MY
+RE_PUR_MARKETPLACE = RE_PUR_AZ
+RE_PUR_PGJ_CGJ = re.compile(r'^(PGJ12627|CGJ12627)', re.IGNORECASE)
+RE_CN_SERIES = RE_CN_AJ_MY_FK
+RE_DN_SERIES = RE_DN_AJ_MY_FK
 
 
 def is_valid_sale_voucher(val: Any) -> bool:
-    """Validate voucher/invoice for Sale Registers (ERP & Zoho)."""
+    """Validate voucher/invoice for Sale Registers (all marketplaces combined)."""
     if val is None:
         return False
     s = str(val).strip().upper()
     if not s:
         return False
-    # Exclusion rules: CN, DN, SR, or matches R\d
     if "CN" in s or "DN" in s or "SR" in s or RE_EXCLUDE_R_DIGIT.search(s):
         return False
-    # Retention rules: Authorized series only
-    if (RE_SALE_AJIO.search(s) or 
-        RE_SALE_MYNTRA.search(s) or 
-        RE_SALE_MARKETPLACE.search(s) or 
-        RE_SALE_CGJ.search(s)):
-        return True
-    return False
+    return bool(RE_SALE_AJ_MY_FK.search(s) or RE_SALE_AZ.search(s))
 
 
 def is_valid_purchase_bill(val: Any) -> bool:
-    """Validate bill/voucher for Purchase Registers (ERP & Zoho)."""
+    """Validate bill/voucher for Purchase Registers (all marketplaces combined)."""
     if val is None:
         return False
     s = str(val).strip().upper()
     if not s:
         return False
-    # Exclusion rules: DN, PDN, CN, PR, SR, or matches R\d
     if ("DN" in s or "PDN" in s or "CN" in s or "PR" in s or "SR" in s or 
         RE_EXCLUDE_R_DIGIT.search(s)):
         return False
-    # Retention rules: Authorized series only
-    if (RE_PUR_AJIO.search(s) or 
-        RE_PUR_MYNTRA.search(s) or 
-        RE_PUR_MARKETPLACE.search(s) or 
-        RE_PUR_PGJ_CGJ.search(s)):
-        return True
-    return False
-
-
-def is_valid_credit_note(val: Any) -> bool:
-    """Validate Credit Note (ERP & Zoho CN). Strictly retain ONLY AJ27SCN, MY27SCN, FK27SCN, RCGJ12627 / RCGJ126."""
-    if val is None:
-        return False
-    s = str(val).strip().replace("\xa0", "").replace(" ", "").upper()
-    return bool(RE_CN_SERIES.search(s))
-
-
-def is_valid_debit_note(val: Any) -> bool:
-    """Validate Debit Note / Vendor Credit (ERP & Zoho DN). Strictly retain ONLY AJ27PDN, MY27PDN, FK27PDN, PCGJ12627 / PCGJ126."""
-    if val is None:
-        return False
-    s = str(val).strip().replace("\xa0", "").replace(" ", "").upper()
-    return bool(RE_DN_SERIES.search(s))
+    return bool(RE_PUR_AJ_MY_FK.search(s) or RE_PUR_AZ.search(s))
 
 
 def is_valid_sale_voucher_aj_my_fk(val: Any) -> bool:
-    """Validate voucher for Sales Details: AJ&MY&FK (Retains AJ27S, MY27S, FK27S, CGJ12627)."""
+    """Validate voucher for Sales: AJ&MY&FK (Retains AJ27S, MY27S, FK27S, CGJ12627)."""
     if val is None:
         return False
     s = str(val).strip().upper()
@@ -250,8 +231,56 @@ def is_valid_sale_voucher_aj_my_fk(val: Any) -> bool:
     return bool(RE_SALE_AJ_MY_FK.search(s))
 
 
+def is_valid_sale_voucher_aj(val: Any) -> bool:
+    """Validate voucher for Sales: AJ (Retains AJ27S, CGJ12627)."""
+    if val is None:
+        return False
+    s = str(val).strip().upper()
+    if not s:
+        return False
+    if "CN" in s or "DN" in s or "SR" in s or RE_EXCLUDE_R_DIGIT.search(s):
+        return False
+    return bool(RE_SALE_AJ.search(s))
+
+
+def is_valid_sale_voucher_my(val: Any) -> bool:
+    """Validate voucher for Sales: MY (Retains MY27S, CGJ12627)."""
+    if val is None:
+        return False
+    s = str(val).strip().upper()
+    if not s:
+        return False
+    if "CN" in s or "DN" in s or "SR" in s or RE_EXCLUDE_R_DIGIT.search(s):
+        return False
+    return bool(RE_SALE_MY.search(s))
+
+
+def is_valid_sale_voucher_fk(val: Any) -> bool:
+    """Validate voucher for Sales: FK (Retains FK27S, CGJ12627)."""
+    if val is None:
+        return False
+    s = str(val).strip().upper()
+    if not s:
+        return False
+    if "CN" in s or "DN" in s or "SR" in s or RE_EXCLUDE_R_DIGIT.search(s):
+        return False
+    return bool(RE_SALE_FK.search(s))
+
+
+def is_valid_sale_voucher_az(val: Any) -> bool:
+    """Validate voucher for Sales: AZ (Retains CB27S, KT27S, RZ27S, ET27S, KK27S)."""
+    if val is None:
+        return False
+    s = str(val).strip().upper()
+    if not s:
+        return False
+    if "CN" in s or "DN" in s or "SR" in s or RE_EXCLUDE_R_DIGIT.search(s):
+        return False
+    return bool(RE_SALE_AZ.search(s))
+
+
 def is_valid_purchase_bill_aj_my_fk(val: Any) -> bool:
-    """Validate bill for Purchase Details: AJ&MY&FK (Retains AJ27P, MY27P, FK27P, PGJ12627)."""
+    """Validate bill for Purchase: AJ&MY&FK (Retains AJ27P, MY27P, FK27P, PGJ12627)."""
     if val is None:
         return False
     s = str(val).strip().upper()
@@ -263,20 +292,47 @@ def is_valid_purchase_bill_aj_my_fk(val: Any) -> bool:
     return bool(RE_PUR_AJ_MY_FK.search(s))
 
 
-def is_valid_sale_voucher_az(val: Any) -> bool:
-    """Validate voucher for Sales Details: AZ (Retains CB27S, KT27S, RZ27S, ET27S, KK27S)."""
+def is_valid_purchase_bill_aj(val: Any) -> bool:
+    """Validate bill for Purchase: AJ (Retains AJ27P, PGJ12627)."""
     if val is None:
         return False
     s = str(val).strip().upper()
     if not s:
         return False
-    if "CN" in s or "DN" in s or "SR" in s or RE_EXCLUDE_R_DIGIT.search(s):
+    if ("DN" in s or "PDN" in s or "CN" in s or "PR" in s or "SR" in s or 
+        RE_EXCLUDE_R_DIGIT.search(s)):
         return False
-    return bool(RE_SALE_AZ.search(s))
+    return bool(RE_PUR_AJ.search(s))
+
+
+def is_valid_purchase_bill_my(val: Any) -> bool:
+    """Validate bill for Purchase: MY (Retains MY27P, PGJ12627)."""
+    if val is None:
+        return False
+    s = str(val).strip().upper()
+    if not s:
+        return False
+    if ("DN" in s or "PDN" in s or "CN" in s or "PR" in s or "SR" in s or 
+        RE_EXCLUDE_R_DIGIT.search(s)):
+        return False
+    return bool(RE_PUR_MY.search(s))
+
+
+def is_valid_purchase_bill_fk(val: Any) -> bool:
+    """Validate bill for Purchase: FK (Retains FK27P, PGJ12627)."""
+    if val is None:
+        return False
+    s = str(val).strip().upper()
+    if not s:
+        return False
+    if ("DN" in s or "PDN" in s or "CN" in s or "PR" in s or "SR" in s or 
+        RE_EXCLUDE_R_DIGIT.search(s)):
+        return False
+    return bool(RE_PUR_FK.search(s))
 
 
 def is_valid_purchase_bill_az(val: Any) -> bool:
-    """Validate bill for Purchase Details: AZ (Retains CB27P, KT27P, RZ27P, ET27P, KK27P)."""
+    """Validate bill for Purchase: AZ (Retains CB27P, KT27P, RZ27P, ET27P, KK27P)."""
     if val is None:
         return False
     s = str(val).strip().upper()
@@ -288,39 +344,135 @@ def is_valid_purchase_bill_az(val: Any) -> bool:
     return bool(RE_PUR_AZ.search(s))
 
 
+def is_valid_credit_note(val: Any) -> bool:
+    """Validate Credit Note (Retains AJ27SCN, MY27SCN, FK27SCN, RCGJ12627)."""
+    return is_valid_credit_note_aj_my_fk(val)
+
+
+def is_valid_credit_note_aj_my_fk(val: Any) -> bool:
+    """Validate Credit Note: AJ&MY&FK (Retains AJ27SCN, MY27SCN, FK27SCN, RCGJ12627)."""
+    if val is None:
+        return False
+    s = str(val).strip().replace("\xa0", "").replace(" ", "").upper()
+    return bool(RE_CN_AJ_MY_FK.search(s))
+
+
+def is_valid_credit_note_aj(val: Any) -> bool:
+    """Validate Credit Note: AJ (Retains AJ27SCN, RCGJ12627)."""
+    if val is None:
+        return False
+    s = str(val).strip().replace("\xa0", "").replace(" ", "").upper()
+    return bool(RE_CN_AJ.search(s))
+
+
+def is_valid_credit_note_my(val: Any) -> bool:
+    """Validate Credit Note: MY (Retains MY27SCN, RCGJ12627)."""
+    if val is None:
+        return False
+    s = str(val).strip().replace("\xa0", "").replace(" ", "").upper()
+    return bool(RE_CN_MY.search(s))
+
+
+def is_valid_credit_note_fk(val: Any) -> bool:
+    """Validate Credit Note: FK (Retains FK27SCN, RCGJ12627)."""
+    if val is None:
+        return False
+    s = str(val).strip().replace("\xa0", "").replace(" ", "").upper()
+    return bool(RE_CN_FK.search(s))
+
+
+def is_valid_debit_note(val: Any) -> bool:
+    """Validate Debit Note (Retains AJ27PDN, MY27PDN, FK27PDN, PCGJ12627)."""
+    return is_valid_debit_note_aj_my_fk(val)
+
+
+def is_valid_debit_note_aj_my_fk(val: Any) -> bool:
+    """Validate Debit Note: AJ&MY&FK (Retains AJ27PDN, MY27PDN, FK27PDN, PCGJ12627)."""
+    if val is None:
+        return False
+    s = str(val).strip().replace("\xa0", "").replace(" ", "").upper()
+    return bool(RE_DN_AJ_MY_FK.search(s))
+
+
+def is_valid_debit_note_aj(val: Any) -> bool:
+    """Validate Debit Note: AJ (Retains AJ27PDN, PCGJ12627)."""
+    if val is None:
+        return False
+    s = str(val).strip().replace("\xa0", "").replace(" ", "").upper()
+    return bool(RE_DN_AJ.search(s))
+
+
+def is_valid_debit_note_my(val: Any) -> bool:
+    """Validate Debit Note: MY (Retains MY27PDN, PCGJ12627)."""
+    if val is None:
+        return False
+    s = str(val).strip().replace("\xa0", "").replace(" ", "").upper()
+    return bool(RE_DN_MY.search(s))
+
+
+def is_valid_debit_note_fk(val: Any) -> bool:
+    """Validate Debit Note: FK (Retains FK27PDN, PCGJ12627)."""
+    if val is None:
+        return False
+    s = str(val).strip().replace("\xa0", "").replace(" ", "").upper()
+    return bool(RE_DN_FK.search(s))
+
+
 def get_validator_for_register(register_type: str):
     """Factory for register validator function and column candidate aliases."""
     reg = register_type.lower().strip()
-    if "credit" in reg or reg in ("cn", "credit_note_zoho", "credit_note_erp"):
-        aliases = CANDIDATE_ALIASES.get(reg, CANDIDATE_ALIASES["credit_note_erp"])
-        return is_valid_credit_note, aliases
-    elif "debit" in reg or reg in ("dn", "debit_note_zoho", "debit_note_erp"):
-        aliases = CANDIDATE_ALIASES.get(reg, CANDIDATE_ALIASES["debit_note_erp"])
-        return is_valid_debit_note, aliases
 
-    # Specific Details: AJ&MY&FK
-    elif "details_aj" in reg or "_aj" in reg or "aj_my_fk" in reg:
-        if "pur" in reg or "purchase" in reg:
-            return is_valid_purchase_bill_aj_my_fk, CANDIDATE_ALIASES.get(reg, CANDIDATE_ALIASES["purchase_erp_details_aj"])
+    # 1. Credit Notes
+    if "credit" in reg or "cn" in reg:
+        aliases = CANDIDATE_ALIASES.get(reg, CANDIDATE_ALIASES.get("credit_note_erp", CANDIDATE_ALIASES["sale_erp"]))
+        if ("_aj" in reg or reg.endswith("aj")) and "aj_my_fk" not in reg:
+            return is_valid_credit_note_aj, aliases
+        elif ("_my" in reg or reg.endswith("my")) and "aj_my_fk" not in reg:
+            return is_valid_credit_note_my, aliases
+        elif ("_fk" in reg or reg.endswith("fk")) and "aj_my_fk" not in reg:
+            return is_valid_credit_note_fk, aliases
         else:
-            return is_valid_sale_voucher_aj_my_fk, CANDIDATE_ALIASES.get(reg, CANDIDATE_ALIASES["sale_erp_details_aj"])
+            return is_valid_credit_note_aj_my_fk, aliases
 
-    # Specific Details: AZ
-    elif "details_az" in reg or "_az" in reg:
-        if "pur" in reg or "purchase" in reg:
-            return is_valid_purchase_bill_az, CANDIDATE_ALIASES.get(reg, CANDIDATE_ALIASES["purchase_erp_details_az"])
+    # 2. Debit Notes
+    elif "debit" in reg or "dn" in reg:
+        aliases = CANDIDATE_ALIASES.get(reg, CANDIDATE_ALIASES.get("debit_note_erp", CANDIDATE_ALIASES["sale_erp"]))
+        if ("_aj" in reg or reg.endswith("aj")) and "aj_my_fk" not in reg:
+            return is_valid_debit_note_aj, aliases
+        elif ("_my" in reg or reg.endswith("my")) and "aj_my_fk" not in reg:
+            return is_valid_debit_note_my, aliases
+        elif ("_fk" in reg or reg.endswith("fk")) and "aj_my_fk" not in reg:
+            return is_valid_debit_note_fk, aliases
         else:
-            return is_valid_sale_voucher_az, CANDIDATE_ALIASES.get(reg, CANDIDATE_ALIASES["sale_erp_details_az"])
+            return is_valid_debit_note_aj_my_fk, aliases
 
-    # Standard / Summary Registers
-    elif "purchase_zoho" in reg or reg in ("pur_zoho", "purchase_zoho_details"):
-        return is_valid_purchase_bill, CANDIDATE_ALIASES.get(reg, CANDIDATE_ALIASES["purchase_zoho"])
-    elif "purchase_erp" in reg or "pur" in reg or reg == "purchase_erp_details":
-        return is_valid_purchase_bill, CANDIDATE_ALIASES.get(reg, CANDIDATE_ALIASES["purchase_erp"])
-    elif "sale_zoho" in reg:
-        return is_valid_sale_voucher, CANDIDATE_ALIASES.get(reg, CANDIDATE_ALIASES["sale_zoho"])
-    else:  # Default: Sale ERP
-        return is_valid_sale_voucher, CANDIDATE_ALIASES.get(reg, CANDIDATE_ALIASES["sale_erp"])
+    # 3. Purchase Registers
+    elif "pur" in reg or "bill" in reg:
+        aliases = CANDIDATE_ALIASES["purchase_zoho"] if "zoho" in reg else CANDIDATE_ALIASES["purchase_erp"]
+        if "_az" in reg or reg.endswith("az"):
+            return is_valid_purchase_bill_az, aliases
+        elif ("_aj" in reg or reg.endswith("aj")) and "aj_my_fk" not in reg:
+            return is_valid_purchase_bill_aj, aliases
+        elif ("_my" in reg or reg.endswith("my")) and "aj_my_fk" not in reg:
+            return is_valid_purchase_bill_my, aliases
+        elif ("_fk" in reg or reg.endswith("fk")) and "aj_my_fk" not in reg:
+            return is_valid_purchase_bill_fk, aliases
+        else:
+            return is_valid_purchase_bill_aj_my_fk, aliases
+
+    # 4. Sales Registers
+    else:
+        aliases = CANDIDATE_ALIASES["sale_zoho"] if "zoho" in reg else CANDIDATE_ALIASES["sale_erp"]
+        if "_az" in reg or reg.endswith("az"):
+            return is_valid_sale_voucher_az, aliases
+        elif ("_aj" in reg or reg.endswith("aj")) and "aj_my_fk" not in reg:
+            return is_valid_sale_voucher_aj, aliases
+        elif ("_my" in reg or reg.endswith("my")) and "aj_my_fk" not in reg:
+            return is_valid_sale_voucher_my, aliases
+        elif ("_fk" in reg or reg.endswith("fk")) and "aj_my_fk" not in reg:
+            return is_valid_sale_voucher_fk, aliases
+        else:
+            return is_valid_sale_voucher_aj_my_fk, aliases
 
 
 # ==============================================================================

@@ -1519,6 +1519,124 @@ body.light-theme {
     flex-shrink: 0;
 }
 
+/* Multi-Channel Category Bar (AJ&MY&FK | AJ | MY | FK | AZ) */
+.channel-category-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+    flex-wrap: wrap;
+    padding: 0.4rem 0.65rem;
+    background: #f8fafc;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-sm);
+}
+
+.channel-category-nav {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    background: rgba(241, 245, 249, 0.9);
+    padding: 0.25rem;
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    flex-wrap: wrap;
+}
+
+.channel-cat-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.4rem 0.85rem;
+    background: transparent;
+    border: none;
+    border-radius: 5px;
+    color: var(--text-secondary);
+    font-size: 0.82rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    white-space: nowrap;
+    line-height: 1.25;
+}
+
+.channel-cat-btn:hover {
+    color: var(--text-primary);
+    background: rgba(255, 255, 255, 0.7);
+}
+
+.channel-cat-btn.active {
+    background: #ffffff;
+    color: var(--accent-indigo);
+    font-weight: 600;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+.channel-cat-btn .badge-channel-count {
+    background: #e2e8f0;
+    color: var(--text-secondary);
+    font-size: 0.7rem;
+    font-weight: 700;
+    padding: 0.08rem 0.42rem;
+    border-radius: 9999px;
+    line-height: 1.2;
+}
+
+.channel-cat-btn.active .badge-channel-count {
+    background: var(--accent-indigo);
+    color: #ffffff;
+}
+
+.channel-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    display: inline-block;
+    flex-shrink: 0;
+}
+.dot-aj { background: #0ea5e9; }
+.dot-my { background: #ec4899; }
+.dot-fk { background: #eab308; }
+
+.channel-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.btn-sync-channel {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.4rem 0.85rem;
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: #0f766e;
+    background: #f0fdfa;
+    border: 1px solid #99f6e4;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    white-space: nowrap;
+}
+
+.btn-sync-channel:hover {
+    background: #ccfbf1;
+    border-color: #5eead4;
+    color: #115e59;
+}
+
+.btn-sync-channel .btn-icon {
+    width: 14px;
+    height: 14px;
+    flex-shrink: 0;
+}
+
+.channel-pane-section {
+    animation: fadeIn 0.2s ease-in-out;
+}
+
 .pane-subtitle {
     font-size: 0.82rem;
     color: var(--text-muted);
