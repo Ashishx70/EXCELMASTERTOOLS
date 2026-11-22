@@ -2567,6 +2567,37 @@
         showToast(`Downloading ${state.lastMergedResult.filename}...`, 'success');
     }
 
+    // Modal: Update selected count indicator in modal footer
+    function updateModalSelectedCount() {
+        const count = document.querySelectorAll('input[name="cleaner-target-slot"]:checked').length;
+        const countEl = document.getElementById('modal-selected-count');
+        if (countEl) {
+            countEl.textContent = `${count} slot${count === 1 ? '' : 's'} selected`;
+        }
+    }
+
+    // Modal: Apply section and channel filters in Send to Cleaner modal
+    function applyModalFilters() {
+        const activeSecBtn = document.querySelector('.modal-filter-btn[data-filter-type="section"].active');
+        const activeChanBtn = document.querySelector('.modal-filter-btn[data-filter-type="channel"].active');
+        const secVal = activeSecBtn ? activeSecBtn.dataset.filterVal : 'all';
+        const chanVal = activeChanBtn ? activeChanBtn.dataset.filterVal : 'all';
+
+        document.querySelectorAll('.cleaner-modal-body .slot-select-group').forEach(group => {
+            const groupSec = group.dataset.modalSection;
+            const groupChan = group.dataset.modalChannel;
+
+            const matchSec = (secVal === 'all' || groupSec === secVal);
+            const matchChan = (chanVal === 'all' || groupChan === chanVal);
+
+            if (matchSec && matchChan) {
+                group.style.display = '';
+            } else {
+                group.style.display = 'none';
+            }
+        });
+    }
+
     // Modal: Open Send to Clean Excel with smart slot pre-selection
     function openSendToCleanerModal() {
         if (!state.lastMergedResult || !state.lastMergedResult.file) {
@@ -2581,43 +2612,55 @@
             elements.sendModalStats.textContent = `${state.lastMergedResult.rowsCount.toLocaleString()} rows • ${formatBytes(state.lastMergedResult.sizeBytes)}`;
         }
 
+        // Reset all checkboxes first
+        document.querySelectorAll('input[name="cleaner-target-slot"]').forEach(cb => {
+            cb.checked = false;
+        });
+
+        // Reset filter buttons to 'all'
+        document.querySelectorAll('.modal-filter-btn').forEach(btn => {
+            btn.classList.toggle('active', btn.dataset.filterVal === 'all');
+        });
+        applyModalFilters();
+
         // Smart slot pre-selection based on file name and merge mode
         const fname = (state.lastMergedResult.filename || '').toLowerCase();
-        let targetSlot = 's3';
 
-        if (state.lastMergedResult.mode === 'zoho') {
-            if (state.zohoPart === 'purchase' || fname.includes('purchase') || fname.includes('bill') || fname.includes('payable')) {
-                targetSlot = 'p2';
-            } else if (fname.includes('credit') || fname.includes('cn')) {
-                targetSlot = 'c2';
-            } else if (fname.includes('debit') || fname.includes('dn') || fname.includes('vendor')) {
-                targetSlot = 'd2';
-            } else {
-                targetSlot = 's2';
-            }
-        } else if (state.lastMergedResult.mode === 'erp') {
-            if (state.erpPart === 'purchase' || fname.includes('purchase') || fname.includes('bill') || fname.includes('payable')) {
-                targetSlot = 'p3';
-            } else if (fname.includes('credit') || fname.includes('cn')) {
-                targetSlot = 'c3';
-            } else if (fname.includes('debit') || fname.includes('dn')) {
-                targetSlot = 'd3';
-            } else {
-                targetSlot = 's3';
-            }
+        // Detect channel
+        let chan = 'aj_my_fk';
+        if (fname.includes('amazon') || fname.includes('_az') || fname.includes('-az') || fname.includes(' az')) {
+            chan = 'az';
+        } else if (fname.includes('ajio') || fname.includes('_aj') || fname.includes('-aj') || fname.includes(' aj')) {
+            if (!fname.includes('my') && !fname.includes('fk')) chan = 'aj';
+        } else if (fname.includes('myntra') || fname.includes('_my') || fname.includes('-my') || fname.includes(' my')) {
+            if (!fname.includes('aj') && !fname.includes('fk')) chan = 'my';
+        } else if (fname.includes('flipkart') || fname.includes('_fk') || fname.includes('-fk') || fname.includes(' fk')) {
+            if (!fname.includes('aj') && !fname.includes('my')) chan = 'fk';
+        }
+
+        // Detect type (summary, details, cn, dn) & system (erp/zoho, sale/purchase)
+        const isDetails = fname.includes('detail') || fname.includes('det') || fname.includes('part2') || fname.includes('part 2');
+        const isCN = fname.includes('credit') || fname.includes('cn');
+        const isDN = fname.includes('debit') || fname.includes('dn') || fname.includes('vendor debit');
+        const isPurchase = fname.includes('purchase') || fname.includes('bill') || fname.includes('payable');
+
+        let targetSlot = `s3_sum_${chan}`;
+
+        if (isCN) {
+            if (chan === 'az') chan = 'aj_my_fk';
+            const isZoho = state.lastMergedResult.mode === 'zoho' || fname.includes('zoho');
+            targetSlot = isZoho ? `c2_cn_${chan}` : `c3_cn_${chan}`;
+        } else if (isDN) {
+            if (chan === 'az') chan = 'aj_my_fk';
+            const isZoho = state.lastMergedResult.mode === 'zoho' || fname.includes('zoho');
+            targetSlot = isZoho ? `d2_dn_${chan}` : `d3_dn_${chan}`;
         } else {
-            if (fname.includes('zoho') && (fname.includes('purchase') || fname.includes('bill') || fname.includes('payable'))) {
-                targetSlot = 'p2';
-            } else if (fname.includes('purchase') || fname.includes('bill') || fname.includes('payable')) {
-                targetSlot = 'p3';
-            } else if (fname.includes('zoho') && (fname.includes('sale') || fname.includes('inv'))) {
-                targetSlot = 's2';
-            } else if (fname.includes('credit') || fname.includes('cn')) {
-                targetSlot = fname.includes('zoho') ? 'c2' : 'c3';
-            } else if (fname.includes('debit') || fname.includes('dn')) {
-                targetSlot = fname.includes('zoho') ? 'd2' : 'd3';
+            const sub = isDetails ? 'det' : 'sum';
+            const isZoho = state.lastMergedResult.mode === 'zoho' || fname.includes('zoho');
+            if (isPurchase) {
+                targetSlot = isZoho ? `p2_${sub}_${chan}` : `p3_${sub}_${chan}`;
             } else {
-                targetSlot = 's3';
+                targetSlot = isZoho ? `s2_${sub}_${chan}` : `s3_${sub}_${chan}`;
             }
         }
 
@@ -2632,6 +2675,8 @@
             if (cb && cb.checked) card.classList.add('selected');
             else card.classList.remove('selected');
         });
+
+        updateModalSelectedCount();
 
         if (elements.modalSendCleaner) {
             elements.modalSendCleaner.style.display = 'flex';
@@ -2680,9 +2725,9 @@
 
         // Determine target tab in GST cleaner from first selected slot
         let targetTabId = 'tab-sale-purchase';
-        if (['c3', 'c2'].includes(firstSlot)) {
+        if (firstSlot.startsWith('c3_cn_') || firstSlot.startsWith('c2_cn_') || ['c3', 'c2'].includes(firstSlot)) {
             targetTabId = 'tab-credit-notes';
-        } else if (['d3', 'd2'].includes(firstSlot)) {
+        } else if (firstSlot.startsWith('d3_dn_') || firstSlot.startsWith('d2_dn_') || ['d3', 'd2'].includes(firstSlot)) {
             targetTabId = 'tab-debit-notes';
         }
 
@@ -2697,21 +2742,32 @@
             tabBtn.click();
         }
 
+        // Determine channel
+        let channel = 'aj_my_fk';
+        if (firstSlot.endsWith('_aj_my_fk')) channel = 'aj_my_fk';
+        else if (firstSlot.endsWith('_aj')) channel = 'aj';
+        else if (firstSlot.endsWith('_my')) channel = 'my';
+        else if (firstSlot.endsWith('_fk')) channel = 'fk';
+        else if (firstSlot.endsWith('_az')) channel = 'az';
+
         // 2b. If target is in sale-purchase, switch to corresponding subtab & category
         if (targetTabId === 'tab-sale-purchase') {
-            const hasDetails = selectedSlotIds.some(id => id.includes('_details'));
-            const subtabBtn = document.querySelector(`.sale-pur-subtab-btn[data-subtab="${hasDetails ? 'details' : 'summary'}"]`);
+            const isDetails = firstSlot.includes('_det_') || firstSlot.includes('_details');
+            const subtab = isDetails ? 'details' : 'summary';
+            const subtabBtn = document.querySelector(`.sale-pur-subtab-btn[data-subtab="${subtab}"]`);
             if (subtabBtn) {
                 subtabBtn.click();
             }
-            if (hasDetails) {
-                const hasAj = selectedSlotIds.some(id => id.includes('_aj'));
-                const hasAz = selectedSlotIds.some(id => id.includes('_az'));
-                let targetCat = 'both';
-                if (hasAj && !hasAz) targetCat = 'aj_my_fk';
-                else if (hasAz && !hasAj) targetCat = 'az';
-                const catBtn = document.querySelector(`.details-cat-btn[data-details-cat="${targetCat}"]`);
-                if (catBtn) catBtn.click();
+            if (typeof switchChannel === 'function') {
+                switchChannel(subtab, channel);
+            }
+        } else if (targetTabId === 'tab-credit-notes') {
+            if (typeof switchChannel === 'function') {
+                switchChannel('cn', channel);
+            }
+        } else if (targetTabId === 'tab-debit-notes') {
+            if (typeof switchChannel === 'function') {
+                switchChannel('dn', channel);
             }
         }
 
@@ -2949,8 +3005,19 @@
             if (cb) {
                 cb.addEventListener('change', () => {
                     card.classList.toggle('selected', cb.checked);
+                    updateModalSelectedCount();
                 });
             }
+        });
+
+        // Modal Filter Toolbar Events
+        document.querySelectorAll('.modal-filter-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const fType = btn.dataset.filterType;
+                btn.parentElement.querySelectorAll('.modal-filter-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                applyModalFilters();
+            });
         });
 
         // Confirm Send to Cleaner Slot

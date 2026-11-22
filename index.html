@@ -2876,22 +2876,43 @@
                         </div>
                     </div>
 
+                                        <!-- Filter Toolbar -->
+                    <div class="modal-filter-toolbar">
+                        <div class="modal-filter-group">
+                            <span class="modal-filter-label">Section:</span>
+                            <button type="button" class="modal-filter-btn active" data-filter-type="section" data-filter-val="all">All</button>
+                            <button type="button" class="modal-filter-btn" data-filter-type="section" data-filter-val="summary">Summary</button>
+                            <button type="button" class="modal-filter-btn" data-filter-type="section" data-filter-val="details">Details</button>
+                            <button type="button" class="modal-filter-btn" data-filter-type="section" data-filter-val="cn">Credit Notes</button>
+                            <button type="button" class="modal-filter-btn" data-filter-type="section" data-filter-val="dn">Debit Notes</button>
+                        </div>
+                        <div class="modal-filter-group">
+                            <span class="modal-filter-label">Channel:</span>
+                            <button type="button" class="modal-filter-btn active" data-filter-type="channel" data-filter-val="all">All Channels</button>
+                            <button type="button" class="modal-filter-btn" data-filter-type="channel" data-filter-val="aj_my_fk">AJ&amp;MY&amp;FK</button>
+                            <button type="button" class="modal-filter-btn" data-filter-type="channel" data-filter-val="aj">AJ</button>
+                            <button type="button" class="modal-filter-btn" data-filter-type="channel" data-filter-val="my">MY</button>
+                            <button type="button" class="modal-filter-btn" data-filter-type="channel" data-filter-val="fk">FK</button>
+                            <button type="button" class="modal-filter-btn" data-filter-type="channel" data-filter-val="az">AZ</button>
+                        </div>
+                    </div>
+
                     <!-- Slot Selection Container (Scrollable) -->
                     <div class="cleaner-modal-body">
-                        <!-- Group 1: Sales & Purchase Registers - Summary (Part 1) -->
-                        <div class="slot-select-group">
+                        <!-- Group: Sales & Purchase Summary • AJ&MY&FK -->
+                        <div class="slot-select-group" data-modal-section="summary" data-modal-channel="aj_my_fk">
                             <div class="slot-group-title">
-                                <span class="group-dot dot-sale-pur"></span>
-                                <span>Sales &amp; Purchase Registers &bull; Summary (Part 1)</span>
+                                <span class="group-dot dot-sale-pur dot-all"></span>
+                                <span>Sales &amp; Purchase Summary • AJ&amp;MY&amp;FK</span>
                             </div>
                             <div class="slot-cards-selection-grid">
-                                <!-- S3 ERP Sales Summary -->
-                                <label class="slot-select-card" for="slot-opt-s3">
-                                    <input type="checkbox" name="cleaner-target-slot" id="slot-opt-s3" value="s3">
+                                <!-- s3_sum_aj_my_fk -->
+                                <label class="slot-select-card" for="slot-opt-s3_sum_aj_my_fk">
+                                    <input type="checkbox" name="cleaner-target-slot" id="slot-opt-s3_sum_aj_my_fk" value="s3_sum_aj_my_fk">
                                     <div class="slot-select-badge badge-s3">S3</div>
                                     <div class="slot-select-info">
-                                        <span class="slot-select-name">ERP Sales Register (Summary)</span>
-                                        <span class="slot-select-series">Retains AJ27S, MY27S, FK27S, CB27S...</span>
+                                        <span class="slot-select-name">ERP Sales Register (Summary • AJ&amp;MY&amp;FK)</span>
+                                        <span class="slot-select-series">Retains AJ27S(J), MY27S(Y), FK27S, CGJ12627</span>
                                     </div>
                                     <div class="slot-select-check">
                                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
@@ -2899,14 +2920,13 @@
                                         </svg>
                                     </div>
                                 </label>
-
-                                <!-- S2 Zoho Sales Summary -->
-                                <label class="slot-select-card" for="slot-opt-s2">
-                                    <input type="checkbox" name="cleaner-target-slot" id="slot-opt-s2" value="s2">
+                                <!-- s2_sum_aj_my_fk -->
+                                <label class="slot-select-card" for="slot-opt-s2_sum_aj_my_fk">
+                                    <input type="checkbox" name="cleaner-target-slot" id="slot-opt-s2_sum_aj_my_fk" value="s2_sum_aj_my_fk">
                                     <div class="slot-select-badge badge-s2">S2</div>
                                     <div class="slot-select-info">
-                                        <span class="slot-select-name">Zoho Sales Register (Summary)</span>
-                                        <span class="slot-select-series">Retains AJ27S, MY27S, FK27S, CB27S...</span>
+                                        <span class="slot-select-name">Zoho Sales Register (Summary • AJ&amp;MY&amp;FK)</span>
+                                        <span class="slot-select-series">Retains AJ27S(J), MY27S(Y), FK27S, CGJ12627</span>
                                     </div>
                                     <div class="slot-select-check">
                                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
@@ -2914,14 +2934,13 @@
                                         </svg>
                                     </div>
                                 </label>
-
-                                <!-- P3 ERP Purchase Summary -->
-                                <label class="slot-select-card" for="slot-opt-p3">
-                                    <input type="checkbox" name="cleaner-target-slot" id="slot-opt-p3" value="p3">
+                                <!-- p3_sum_aj_my_fk -->
+                                <label class="slot-select-card" for="slot-opt-p3_sum_aj_my_fk">
+                                    <input type="checkbox" name="cleaner-target-slot" id="slot-opt-p3_sum_aj_my_fk" value="p3_sum_aj_my_fk">
                                     <div class="slot-select-badge badge-p3">P3</div>
                                     <div class="slot-select-info">
-                                        <span class="slot-select-name">ERP Purchase Register (Summary)</span>
-                                        <span class="slot-select-series">Retains AJ27P, MY27P, FK27P, CB27P...</span>
+                                        <span class="slot-select-name">ERP Purchase Register (Summary • AJ&amp;MY&amp;FK)</span>
+                                        <span class="slot-select-series">Retains AJ27P(J), MY27P(Y), FK27P, PGJ12627, CGJ12627</span>
                                     </div>
                                     <div class="slot-select-check">
                                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
@@ -2929,14 +2948,13 @@
                                         </svg>
                                     </div>
                                 </label>
-
-                                <!-- P2 Zoho Purchase Summary -->
-                                <label class="slot-select-card" for="slot-opt-p2">
-                                    <input type="checkbox" name="cleaner-target-slot" id="slot-opt-p2" value="p2">
+                                <!-- p2_sum_aj_my_fk -->
+                                <label class="slot-select-card" for="slot-opt-p2_sum_aj_my_fk">
+                                    <input type="checkbox" name="cleaner-target-slot" id="slot-opt-p2_sum_aj_my_fk" value="p2_sum_aj_my_fk">
                                     <div class="slot-select-badge badge-p2">P2</div>
                                     <div class="slot-select-info">
-                                        <span class="slot-select-name">Zoho Purchase Register (Summary)</span>
-                                        <span class="slot-select-series">Retains AJ27P, MY27P, FK27P, CB27P...</span>
+                                        <span class="slot-select-name">Zoho Purchase Register (Summary • AJ&amp;MY&amp;FK)</span>
+                                        <span class="slot-select-series">Retains AJ27P(J), MY27P(Y), FK27P, PGJ12627, CGJ12627</span>
                                     </div>
                                     <div class="slot-select-check">
                                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
@@ -2946,21 +2964,280 @@
                                 </label>
                             </div>
                         </div>
-
-                        <!-- Group 2: Sales & Purchase Details - AJ&MY&FK (Part 2A) -->
-                        <div class="slot-select-group">
+                        <!-- Group: Sales & Purchase Summary • AJ -->
+                        <div class="slot-select-group" data-modal-section="summary" data-modal-channel="aj">
                             <div class="slot-group-title">
-                                <span class="group-dot dot-sale-pur"></span>
-                                <span>Sales &amp; Purchase Details &bull; AJ&amp;MY&amp;FK (Part 2A)</span>
+                                <span class="group-dot dot-sale-pur dot-aj"></span>
+                                <span>Sales &amp; Purchase Summary • AJ</span>
                             </div>
                             <div class="slot-cards-selection-grid">
-                                <!-- S3-D AJ ERP Sales Details -->
-                                <label class="slot-select-card" for="slot-opt-s3_details_aj">
-                                    <input type="checkbox" name="cleaner-target-slot" id="slot-opt-s3_details_aj" value="s3_details_aj">
-                                    <div class="slot-select-badge badge-s3-aj">S3-AJ</div>
+                                <!-- s3_sum_aj -->
+                                <label class="slot-select-card" for="slot-opt-s3_sum_aj">
+                                    <input type="checkbox" name="cleaner-target-slot" id="slot-opt-s3_sum_aj" value="s3_sum_aj">
+                                    <div class="slot-select-badge badge-s3">S3</div>
+                                    <div class="slot-select-info">
+                                        <span class="slot-select-name">ERP Sales Register (Summary • AJ)</span>
+                                        <span class="slot-select-series">Retains AJ27S(J), CGJ12627</span>
+                                    </div>
+                                    <div class="slot-select-check">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                                            <polyline points="20 6 9 17 4 12"></polyline>
+                                        </svg>
+                                    </div>
+                                </label>
+                                <!-- s2_sum_aj -->
+                                <label class="slot-select-card" for="slot-opt-s2_sum_aj">
+                                    <input type="checkbox" name="cleaner-target-slot" id="slot-opt-s2_sum_aj" value="s2_sum_aj">
+                                    <div class="slot-select-badge badge-s2">S2</div>
+                                    <div class="slot-select-info">
+                                        <span class="slot-select-name">Zoho Sales Register (Summary • AJ)</span>
+                                        <span class="slot-select-series">Retains AJ27S(J), CGJ12627</span>
+                                    </div>
+                                    <div class="slot-select-check">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                                            <polyline points="20 6 9 17 4 12"></polyline>
+                                        </svg>
+                                    </div>
+                                </label>
+                                <!-- p3_sum_aj -->
+                                <label class="slot-select-card" for="slot-opt-p3_sum_aj">
+                                    <input type="checkbox" name="cleaner-target-slot" id="slot-opt-p3_sum_aj" value="p3_sum_aj">
+                                    <div class="slot-select-badge badge-p3">P3</div>
+                                    <div class="slot-select-info">
+                                        <span class="slot-select-name">ERP Purchase Register (Summary • AJ)</span>
+                                        <span class="slot-select-series">Retains AJ27P(J), PGJ12627, CGJ12627</span>
+                                    </div>
+                                    <div class="slot-select-check">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                                            <polyline points="20 6 9 17 4 12"></polyline>
+                                        </svg>
+                                    </div>
+                                </label>
+                                <!-- p2_sum_aj -->
+                                <label class="slot-select-card" for="slot-opt-p2_sum_aj">
+                                    <input type="checkbox" name="cleaner-target-slot" id="slot-opt-p2_sum_aj" value="p2_sum_aj">
+                                    <div class="slot-select-badge badge-p2">P2</div>
+                                    <div class="slot-select-info">
+                                        <span class="slot-select-name">Zoho Purchase Register (Summary • AJ)</span>
+                                        <span class="slot-select-series">Retains AJ27P(J), PGJ12627, CGJ12627</span>
+                                    </div>
+                                    <div class="slot-select-check">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                                            <polyline points="20 6 9 17 4 12"></polyline>
+                                        </svg>
+                                    </div>
+                                </label>
+                            </div>
+                        </div>
+                        <!-- Group: Sales & Purchase Summary • MY -->
+                        <div class="slot-select-group" data-modal-section="summary" data-modal-channel="my">
+                            <div class="slot-group-title">
+                                <span class="group-dot dot-sale-pur dot-my"></span>
+                                <span>Sales &amp; Purchase Summary • MY</span>
+                            </div>
+                            <div class="slot-cards-selection-grid">
+                                <!-- s3_sum_my -->
+                                <label class="slot-select-card" for="slot-opt-s3_sum_my">
+                                    <input type="checkbox" name="cleaner-target-slot" id="slot-opt-s3_sum_my" value="s3_sum_my">
+                                    <div class="slot-select-badge badge-s3">S3</div>
+                                    <div class="slot-select-info">
+                                        <span class="slot-select-name">ERP Sales Register (Summary • MY)</span>
+                                        <span class="slot-select-series">Retains MY27S(Y), CGJ12627</span>
+                                    </div>
+                                    <div class="slot-select-check">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                                            <polyline points="20 6 9 17 4 12"></polyline>
+                                        </svg>
+                                    </div>
+                                </label>
+                                <!-- s2_sum_my -->
+                                <label class="slot-select-card" for="slot-opt-s2_sum_my">
+                                    <input type="checkbox" name="cleaner-target-slot" id="slot-opt-s2_sum_my" value="s2_sum_my">
+                                    <div class="slot-select-badge badge-s2">S2</div>
+                                    <div class="slot-select-info">
+                                        <span class="slot-select-name">Zoho Sales Register (Summary • MY)</span>
+                                        <span class="slot-select-series">Retains MY27S(Y), CGJ12627</span>
+                                    </div>
+                                    <div class="slot-select-check">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                                            <polyline points="20 6 9 17 4 12"></polyline>
+                                        </svg>
+                                    </div>
+                                </label>
+                                <!-- p3_sum_my -->
+                                <label class="slot-select-card" for="slot-opt-p3_sum_my">
+                                    <input type="checkbox" name="cleaner-target-slot" id="slot-opt-p3_sum_my" value="p3_sum_my">
+                                    <div class="slot-select-badge badge-p3">P3</div>
+                                    <div class="slot-select-info">
+                                        <span class="slot-select-name">ERP Purchase Register (Summary • MY)</span>
+                                        <span class="slot-select-series">Retains MY27P(Y), PGJ12627, CGJ12627</span>
+                                    </div>
+                                    <div class="slot-select-check">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                                            <polyline points="20 6 9 17 4 12"></polyline>
+                                        </svg>
+                                    </div>
+                                </label>
+                                <!-- p2_sum_my -->
+                                <label class="slot-select-card" for="slot-opt-p2_sum_my">
+                                    <input type="checkbox" name="cleaner-target-slot" id="slot-opt-p2_sum_my" value="p2_sum_my">
+                                    <div class="slot-select-badge badge-p2">P2</div>
+                                    <div class="slot-select-info">
+                                        <span class="slot-select-name">Zoho Purchase Register (Summary • MY)</span>
+                                        <span class="slot-select-series">Retains MY27P(Y), PGJ12627, CGJ12627</span>
+                                    </div>
+                                    <div class="slot-select-check">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                                            <polyline points="20 6 9 17 4 12"></polyline>
+                                        </svg>
+                                    </div>
+                                </label>
+                            </div>
+                        </div>
+                        <!-- Group: Sales & Purchase Summary • FK -->
+                        <div class="slot-select-group" data-modal-section="summary" data-modal-channel="fk">
+                            <div class="slot-group-title">
+                                <span class="group-dot dot-sale-pur dot-fk"></span>
+                                <span>Sales &amp; Purchase Summary • FK</span>
+                            </div>
+                            <div class="slot-cards-selection-grid">
+                                <!-- s3_sum_fk -->
+                                <label class="slot-select-card" for="slot-opt-s3_sum_fk">
+                                    <input type="checkbox" name="cleaner-target-slot" id="slot-opt-s3_sum_fk" value="s3_sum_fk">
+                                    <div class="slot-select-badge badge-s3">S3</div>
+                                    <div class="slot-select-info">
+                                        <span class="slot-select-name">ERP Sales Register (Summary • FK)</span>
+                                        <span class="slot-select-series">Retains FK27S, CGJ12627</span>
+                                    </div>
+                                    <div class="slot-select-check">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                                            <polyline points="20 6 9 17 4 12"></polyline>
+                                        </svg>
+                                    </div>
+                                </label>
+                                <!-- s2_sum_fk -->
+                                <label class="slot-select-card" for="slot-opt-s2_sum_fk">
+                                    <input type="checkbox" name="cleaner-target-slot" id="slot-opt-s2_sum_fk" value="s2_sum_fk">
+                                    <div class="slot-select-badge badge-s2">S2</div>
+                                    <div class="slot-select-info">
+                                        <span class="slot-select-name">Zoho Sales Register (Summary • FK)</span>
+                                        <span class="slot-select-series">Retains FK27S, CGJ12627</span>
+                                    </div>
+                                    <div class="slot-select-check">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                                            <polyline points="20 6 9 17 4 12"></polyline>
+                                        </svg>
+                                    </div>
+                                </label>
+                                <!-- p3_sum_fk -->
+                                <label class="slot-select-card" for="slot-opt-p3_sum_fk">
+                                    <input type="checkbox" name="cleaner-target-slot" id="slot-opt-p3_sum_fk" value="p3_sum_fk">
+                                    <div class="slot-select-badge badge-p3">P3</div>
+                                    <div class="slot-select-info">
+                                        <span class="slot-select-name">ERP Purchase Register (Summary • FK)</span>
+                                        <span class="slot-select-series">Retains FK27P, PGJ12627, CGJ12627</span>
+                                    </div>
+                                    <div class="slot-select-check">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                                            <polyline points="20 6 9 17 4 12"></polyline>
+                                        </svg>
+                                    </div>
+                                </label>
+                                <!-- p2_sum_fk -->
+                                <label class="slot-select-card" for="slot-opt-p2_sum_fk">
+                                    <input type="checkbox" name="cleaner-target-slot" id="slot-opt-p2_sum_fk" value="p2_sum_fk">
+                                    <div class="slot-select-badge badge-p2">P2</div>
+                                    <div class="slot-select-info">
+                                        <span class="slot-select-name">Zoho Purchase Register (Summary • FK)</span>
+                                        <span class="slot-select-series">Retains FK27P, PGJ12627, CGJ12627</span>
+                                    </div>
+                                    <div class="slot-select-check">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                                            <polyline points="20 6 9 17 4 12"></polyline>
+                                        </svg>
+                                    </div>
+                                </label>
+                            </div>
+                        </div>
+                        <!-- Group: Sales & Purchase Summary • AZ -->
+                        <div class="slot-select-group" data-modal-section="summary" data-modal-channel="az">
+                            <div class="slot-group-title">
+                                <span class="group-dot dot-sale-pur dot-az"></span>
+                                <span>Sales &amp; Purchase Summary • AZ</span>
+                            </div>
+                            <div class="slot-cards-selection-grid">
+                                <!-- s3_sum_az -->
+                                <label class="slot-select-card" for="slot-opt-s3_sum_az">
+                                    <input type="checkbox" name="cleaner-target-slot" id="slot-opt-s3_sum_az" value="s3_sum_az">
+                                    <div class="slot-select-badge badge-s3-az">S3</div>
+                                    <div class="slot-select-info">
+                                        <span class="slot-select-name">ERP Sales Register (Summary • AZ)</span>
+                                        <span class="slot-select-series">Retains CB27S, KT27S, RZ27S, ET27S, KK27S</span>
+                                    </div>
+                                    <div class="slot-select-check">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                                            <polyline points="20 6 9 17 4 12"></polyline>
+                                        </svg>
+                                    </div>
+                                </label>
+                                <!-- s2_sum_az -->
+                                <label class="slot-select-card" for="slot-opt-s2_sum_az">
+                                    <input type="checkbox" name="cleaner-target-slot" id="slot-opt-s2_sum_az" value="s2_sum_az">
+                                    <div class="slot-select-badge badge-s2-az">S2</div>
+                                    <div class="slot-select-info">
+                                        <span class="slot-select-name">Zoho Sales Register (Summary • AZ)</span>
+                                        <span class="slot-select-series">Retains CB27S, KT27S, RZ27S, ET27S, KK27S</span>
+                                    </div>
+                                    <div class="slot-select-check">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                                            <polyline points="20 6 9 17 4 12"></polyline>
+                                        </svg>
+                                    </div>
+                                </label>
+                                <!-- p3_sum_az -->
+                                <label class="slot-select-card" for="slot-opt-p3_sum_az">
+                                    <input type="checkbox" name="cleaner-target-slot" id="slot-opt-p3_sum_az" value="p3_sum_az">
+                                    <div class="slot-select-badge badge-p3-az">P3</div>
+                                    <div class="slot-select-info">
+                                        <span class="slot-select-name">ERP Purchase Register (Summary • AZ)</span>
+                                        <span class="slot-select-series">Retains CB27P, KT27P, RZ27P, ET27P, KK27P</span>
+                                    </div>
+                                    <div class="slot-select-check">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                                            <polyline points="20 6 9 17 4 12"></polyline>
+                                        </svg>
+                                    </div>
+                                </label>
+                                <!-- p2_sum_az -->
+                                <label class="slot-select-card" for="slot-opt-p2_sum_az">
+                                    <input type="checkbox" name="cleaner-target-slot" id="slot-opt-p2_sum_az" value="p2_sum_az">
+                                    <div class="slot-select-badge badge-p2-az">P2</div>
+                                    <div class="slot-select-info">
+                                        <span class="slot-select-name">Zoho Purchase Register (Summary • AZ)</span>
+                                        <span class="slot-select-series">Retains CB27P, KT27P, RZ27P, ET27P, KK27P</span>
+                                    </div>
+                                    <div class="slot-select-check">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                                            <polyline points="20 6 9 17 4 12"></polyline>
+                                        </svg>
+                                    </div>
+                                </label>
+                            </div>
+                        </div>
+                        <!-- Group: Sales & Purchase Details • AJ&MY&FK -->
+                        <div class="slot-select-group" data-modal-section="details" data-modal-channel="aj_my_fk">
+                            <div class="slot-group-title">
+                                <span class="group-dot dot-sale-pur dot-all"></span>
+                                <span>Sales &amp; Purchase Details • AJ&amp;MY&amp;FK</span>
+                            </div>
+                            <div class="slot-cards-selection-grid">
+                                <!-- s3_det_aj_my_fk -->
+                                <label class="slot-select-card" for="slot-opt-s3_det_aj_my_fk">
+                                    <input type="checkbox" name="cleaner-target-slot" id="slot-opt-s3_det_aj_my_fk" value="s3_det_aj_my_fk">
+                                    <div class="slot-select-badge badge-s3">S3</div>
                                     <div class="slot-select-info">
                                         <span class="slot-select-name">ERP Sales Details (AJ&amp;MY&amp;FK)</span>
-                                        <span class="slot-select-series">Header: "Invoice" &bull; AJ27S, MY27S, FK27S, CGJ12627</span>
+                                        <span class="slot-select-series">Header: "Invoice" • AJ27S, MY27S, FK27S, CGJ12627</span>
                                     </div>
                                     <div class="slot-select-check">
                                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
@@ -2968,14 +3245,13 @@
                                         </svg>
                                     </div>
                                 </label>
-
-                                <!-- S2-D AJ Zoho Sales Details -->
-                                <label class="slot-select-card" for="slot-opt-s2_details_aj">
-                                    <input type="checkbox" name="cleaner-target-slot" id="slot-opt-s2_details_aj" value="s2_details_aj">
-                                    <div class="slot-select-badge badge-s2-aj">S2-AJ</div>
+                                <!-- s2_det_aj_my_fk -->
+                                <label class="slot-select-card" for="slot-opt-s2_det_aj_my_fk">
+                                    <input type="checkbox" name="cleaner-target-slot" id="slot-opt-s2_det_aj_my_fk" value="s2_det_aj_my_fk">
+                                    <div class="slot-select-badge badge-s2">S2</div>
                                     <div class="slot-select-info">
                                         <span class="slot-select-name">Zoho Sales Details (AJ&amp;MY&amp;FK)</span>
-                                        <span class="slot-select-series">Header: "transaction_number" &bull; AJ27S, MY27S, FK27S...</span>
+                                        <span class="slot-select-series">Header: "transaction_number" • AJ27S, MY27S, FK27S...</span>
                                     </div>
                                     <div class="slot-select-check">
                                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
@@ -2983,14 +3259,13 @@
                                         </svg>
                                     </div>
                                 </label>
-
-                                <!-- P3-D AJ ERP Purchase Details -->
-                                <label class="slot-select-card" for="slot-opt-p3_details_aj">
-                                    <input type="checkbox" name="cleaner-target-slot" id="slot-opt-p3_details_aj" value="p3_details_aj">
-                                    <div class="slot-select-badge badge-p3-aj">P3-AJ</div>
+                                <!-- p3_det_aj_my_fk -->
+                                <label class="slot-select-card" for="slot-opt-p3_det_aj_my_fk">
+                                    <input type="checkbox" name="cleaner-target-slot" id="slot-opt-p3_det_aj_my_fk" value="p3_det_aj_my_fk">
+                                    <div class="slot-select-badge badge-p3">P3</div>
                                     <div class="slot-select-info">
                                         <span class="slot-select-name">ERP Purchase Details (AJ&amp;MY&amp;FK)</span>
-                                        <span class="slot-select-series">Header: "Invoice" &bull; AJ27P, MY27P, FK27P, PGJ12627</span>
+                                        <span class="slot-select-series">Header: "Invoice" • AJ27P, MY27P, FK27P, PGJ12627</span>
                                     </div>
                                     <div class="slot-select-check">
                                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
@@ -2998,14 +3273,13 @@
                                         </svg>
                                     </div>
                                 </label>
-
-                                <!-- P2-D AJ Zoho Purchase Details -->
-                                <label class="slot-select-card" for="slot-opt-p2_details_aj">
-                                    <input type="checkbox" name="cleaner-target-slot" id="slot-opt-p2_details_aj" value="p2_details_aj">
-                                    <div class="slot-select-badge badge-p2-aj">P2-AJ</div>
+                                <!-- p2_det_aj_my_fk -->
+                                <label class="slot-select-card" for="slot-opt-p2_det_aj_my_fk">
+                                    <input type="checkbox" name="cleaner-target-slot" id="slot-opt-p2_det_aj_my_fk" value="p2_det_aj_my_fk">
+                                    <div class="slot-select-badge badge-p2">P2</div>
                                     <div class="slot-select-info">
                                         <span class="slot-select-name">Zoho Purchase Details (AJ&amp;MY&amp;FK)</span>
-                                        <span class="slot-select-series">Header: "transaction_number" &bull; AJ27P, MY27P, FK27P...</span>
+                                        <span class="slot-select-series">Header: "transaction_number" • AJ27P, MY27P, FK27P...</span>
                                     </div>
                                     <div class="slot-select-check">
                                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
@@ -3015,21 +3289,215 @@
                                 </label>
                             </div>
                         </div>
-
-                        <!-- Group 2B: Sales & Purchase Details - AZ (Part 2B) -->
-                        <div class="slot-select-group">
+                        <!-- Group: Sales & Purchase Details • AJ -->
+                        <div class="slot-select-group" data-modal-section="details" data-modal-channel="aj">
                             <div class="slot-group-title">
-                                <span class="group-dot dot-sale-pur"></span>
-                                <span>Sales &amp; Purchase Details &bull; AZ (Part 2B)</span>
+                                <span class="group-dot dot-sale-pur dot-aj"></span>
+                                <span>Sales &amp; Purchase Details • AJ</span>
                             </div>
                             <div class="slot-cards-selection-grid">
-                                <!-- S3-D AZ ERP Sales Details -->
-                                <label class="slot-select-card" for="slot-opt-s3_details_az">
-                                    <input type="checkbox" name="cleaner-target-slot" id="slot-opt-s3_details_az" value="s3_details_az">
-                                    <div class="slot-select-badge badge-s3-az">S3-AZ</div>
+                                <!-- s3_det_aj -->
+                                <label class="slot-select-card" for="slot-opt-s3_det_aj">
+                                    <input type="checkbox" name="cleaner-target-slot" id="slot-opt-s3_det_aj" value="s3_det_aj">
+                                    <div class="slot-select-badge badge-s3">S3</div>
+                                    <div class="slot-select-info">
+                                        <span class="slot-select-name">ERP Sales Details (AJ)</span>
+                                        <span class="slot-select-series">Header: "Invoice" • AJ27S, CGJ12627</span>
+                                    </div>
+                                    <div class="slot-select-check">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                                            <polyline points="20 6 9 17 4 12"></polyline>
+                                        </svg>
+                                    </div>
+                                </label>
+                                <!-- s2_det_aj -->
+                                <label class="slot-select-card" for="slot-opt-s2_det_aj">
+                                    <input type="checkbox" name="cleaner-target-slot" id="slot-opt-s2_det_aj" value="s2_det_aj">
+                                    <div class="slot-select-badge badge-s2">S2</div>
+                                    <div class="slot-select-info">
+                                        <span class="slot-select-name">Zoho Sales Details (AJ)</span>
+                                        <span class="slot-select-series">Header: "transaction_number" • AJ27S, CGJ12627</span>
+                                    </div>
+                                    <div class="slot-select-check">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                                            <polyline points="20 6 9 17 4 12"></polyline>
+                                        </svg>
+                                    </div>
+                                </label>
+                                <!-- p3_det_aj -->
+                                <label class="slot-select-card" for="slot-opt-p3_det_aj">
+                                    <input type="checkbox" name="cleaner-target-slot" id="slot-opt-p3_det_aj" value="p3_det_aj">
+                                    <div class="slot-select-badge badge-p3">P3</div>
+                                    <div class="slot-select-info">
+                                        <span class="slot-select-name">ERP Purchase Details (AJ)</span>
+                                        <span class="slot-select-series">Header: "Invoice" • AJ27P, PGJ12627, CGJ12627</span>
+                                    </div>
+                                    <div class="slot-select-check">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                                            <polyline points="20 6 9 17 4 12"></polyline>
+                                        </svg>
+                                    </div>
+                                </label>
+                                <!-- p2_det_aj -->
+                                <label class="slot-select-card" for="slot-opt-p2_det_aj">
+                                    <input type="checkbox" name="cleaner-target-slot" id="slot-opt-p2_det_aj" value="p2_det_aj">
+                                    <div class="slot-select-badge badge-p2">P2</div>
+                                    <div class="slot-select-info">
+                                        <span class="slot-select-name">Zoho Purchase Details (AJ)</span>
+                                        <span class="slot-select-series">Header: "transaction_number" • AJ27P, PGJ12627, CGJ12627</span>
+                                    </div>
+                                    <div class="slot-select-check">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                                            <polyline points="20 6 9 17 4 12"></polyline>
+                                        </svg>
+                                    </div>
+                                </label>
+                            </div>
+                        </div>
+                        <!-- Group: Sales & Purchase Details • MY -->
+                        <div class="slot-select-group" data-modal-section="details" data-modal-channel="my">
+                            <div class="slot-group-title">
+                                <span class="group-dot dot-sale-pur dot-my"></span>
+                                <span>Sales &amp; Purchase Details • MY</span>
+                            </div>
+                            <div class="slot-cards-selection-grid">
+                                <!-- s3_det_my -->
+                                <label class="slot-select-card" for="slot-opt-s3_det_my">
+                                    <input type="checkbox" name="cleaner-target-slot" id="slot-opt-s3_det_my" value="s3_det_my">
+                                    <div class="slot-select-badge badge-s3">S3</div>
+                                    <div class="slot-select-info">
+                                        <span class="slot-select-name">ERP Sales Details (MY)</span>
+                                        <span class="slot-select-series">Header: "Invoice" • MY27S, CGJ12627</span>
+                                    </div>
+                                    <div class="slot-select-check">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                                            <polyline points="20 6 9 17 4 12"></polyline>
+                                        </svg>
+                                    </div>
+                                </label>
+                                <!-- s2_det_my -->
+                                <label class="slot-select-card" for="slot-opt-s2_det_my">
+                                    <input type="checkbox" name="cleaner-target-slot" id="slot-opt-s2_det_my" value="s2_det_my">
+                                    <div class="slot-select-badge badge-s2">S2</div>
+                                    <div class="slot-select-info">
+                                        <span class="slot-select-name">Zoho Sales Details (MY)</span>
+                                        <span class="slot-select-series">Header: "transaction_number" • MY27S, CGJ12627</span>
+                                    </div>
+                                    <div class="slot-select-check">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                                            <polyline points="20 6 9 17 4 12"></polyline>
+                                        </svg>
+                                    </div>
+                                </label>
+                                <!-- p3_det_my -->
+                                <label class="slot-select-card" for="slot-opt-p3_det_my">
+                                    <input type="checkbox" name="cleaner-target-slot" id="slot-opt-p3_det_my" value="p3_det_my">
+                                    <div class="slot-select-badge badge-p3">P3</div>
+                                    <div class="slot-select-info">
+                                        <span class="slot-select-name">ERP Purchase Details (MY)</span>
+                                        <span class="slot-select-series">Header: "Invoice" • MY27P, PGJ12627, CGJ12627</span>
+                                    </div>
+                                    <div class="slot-select-check">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                                            <polyline points="20 6 9 17 4 12"></polyline>
+                                        </svg>
+                                    </div>
+                                </label>
+                                <!-- p2_det_my -->
+                                <label class="slot-select-card" for="slot-opt-p2_det_my">
+                                    <input type="checkbox" name="cleaner-target-slot" id="slot-opt-p2_det_my" value="p2_det_my">
+                                    <div class="slot-select-badge badge-p2">P2</div>
+                                    <div class="slot-select-info">
+                                        <span class="slot-select-name">Zoho Purchase Details (MY)</span>
+                                        <span class="slot-select-series">Header: "transaction_number" • MY27P, PGJ12627, CGJ12627</span>
+                                    </div>
+                                    <div class="slot-select-check">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                                            <polyline points="20 6 9 17 4 12"></polyline>
+                                        </svg>
+                                    </div>
+                                </label>
+                            </div>
+                        </div>
+                        <!-- Group: Sales & Purchase Details • FK -->
+                        <div class="slot-select-group" data-modal-section="details" data-modal-channel="fk">
+                            <div class="slot-group-title">
+                                <span class="group-dot dot-sale-pur dot-fk"></span>
+                                <span>Sales &amp; Purchase Details • FK</span>
+                            </div>
+                            <div class="slot-cards-selection-grid">
+                                <!-- s3_det_fk -->
+                                <label class="slot-select-card" for="slot-opt-s3_det_fk">
+                                    <input type="checkbox" name="cleaner-target-slot" id="slot-opt-s3_det_fk" value="s3_det_fk">
+                                    <div class="slot-select-badge badge-s3">S3</div>
+                                    <div class="slot-select-info">
+                                        <span class="slot-select-name">ERP Sales Details (FK)</span>
+                                        <span class="slot-select-series">Header: "Invoice" • FK27S, CGJ12627</span>
+                                    </div>
+                                    <div class="slot-select-check">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                                            <polyline points="20 6 9 17 4 12"></polyline>
+                                        </svg>
+                                    </div>
+                                </label>
+                                <!-- s2_det_fk -->
+                                <label class="slot-select-card" for="slot-opt-s2_det_fk">
+                                    <input type="checkbox" name="cleaner-target-slot" id="slot-opt-s2_det_fk" value="s2_det_fk">
+                                    <div class="slot-select-badge badge-s2">S2</div>
+                                    <div class="slot-select-info">
+                                        <span class="slot-select-name">Zoho Sales Details (FK)</span>
+                                        <span class="slot-select-series">Header: "transaction_number" • FK27S, CGJ12627</span>
+                                    </div>
+                                    <div class="slot-select-check">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                                            <polyline points="20 6 9 17 4 12"></polyline>
+                                        </svg>
+                                    </div>
+                                </label>
+                                <!-- p3_det_fk -->
+                                <label class="slot-select-card" for="slot-opt-p3_det_fk">
+                                    <input type="checkbox" name="cleaner-target-slot" id="slot-opt-p3_det_fk" value="p3_det_fk">
+                                    <div class="slot-select-badge badge-p3">P3</div>
+                                    <div class="slot-select-info">
+                                        <span class="slot-select-name">ERP Purchase Details (FK)</span>
+                                        <span class="slot-select-series">Header: "Invoice" • FK27P, PGJ12627, CGJ12627</span>
+                                    </div>
+                                    <div class="slot-select-check">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                                            <polyline points="20 6 9 17 4 12"></polyline>
+                                        </svg>
+                                    </div>
+                                </label>
+                                <!-- p2_det_fk -->
+                                <label class="slot-select-card" for="slot-opt-p2_det_fk">
+                                    <input type="checkbox" name="cleaner-target-slot" id="slot-opt-p2_det_fk" value="p2_det_fk">
+                                    <div class="slot-select-badge badge-p2">P2</div>
+                                    <div class="slot-select-info">
+                                        <span class="slot-select-name">Zoho Purchase Details (FK)</span>
+                                        <span class="slot-select-series">Header: "transaction_number" • FK27P, PGJ12627, CGJ12627</span>
+                                    </div>
+                                    <div class="slot-select-check">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                                            <polyline points="20 6 9 17 4 12"></polyline>
+                                        </svg>
+                                    </div>
+                                </label>
+                            </div>
+                        </div>
+                        <!-- Group: Sales & Purchase Details • AZ -->
+                        <div class="slot-select-group" data-modal-section="details" data-modal-channel="az">
+                            <div class="slot-group-title">
+                                <span class="group-dot dot-sale-pur dot-az"></span>
+                                <span>Sales &amp; Purchase Details • AZ</span>
+                            </div>
+                            <div class="slot-cards-selection-grid">
+                                <!-- s3_det_az -->
+                                <label class="slot-select-card" for="slot-opt-s3_det_az">
+                                    <input type="checkbox" name="cleaner-target-slot" id="slot-opt-s3_det_az" value="s3_det_az">
+                                    <div class="slot-select-badge badge-s3-az">S3</div>
                                     <div class="slot-select-info">
                                         <span class="slot-select-name">ERP Sales Details (AZ)</span>
-                                        <span class="slot-select-series">Header: "Invoice" &bull; CB27S, KT27S, RZ27S, ET27S, KK27S</span>
+                                        <span class="slot-select-series">Header: "Invoice" • CB27S, KT27S, RZ27S, ET27S, KK27S</span>
                                     </div>
                                     <div class="slot-select-check">
                                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
@@ -3037,14 +3505,13 @@
                                         </svg>
                                     </div>
                                 </label>
-
-                                <!-- S2-D AZ Zoho Sales Details -->
-                                <label class="slot-select-card" for="slot-opt-s2_details_az">
-                                    <input type="checkbox" name="cleaner-target-slot" id="slot-opt-s2_details_az" value="s2_details_az">
-                                    <div class="slot-select-badge badge-s2-az">S2-AZ</div>
+                                <!-- s2_det_az -->
+                                <label class="slot-select-card" for="slot-opt-s2_det_az">
+                                    <input type="checkbox" name="cleaner-target-slot" id="slot-opt-s2_det_az" value="s2_det_az">
+                                    <div class="slot-select-badge badge-s2-az">S2</div>
                                     <div class="slot-select-info">
                                         <span class="slot-select-name">Zoho Sales Details (AZ)</span>
-                                        <span class="slot-select-series">Header: "transaction_number" &bull; CB27S, KT27S, RZ27S...</span>
+                                        <span class="slot-select-series">Header: "transaction_number" • CB27S, KT27S, RZ27S...</span>
                                     </div>
                                     <div class="slot-select-check">
                                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
@@ -3052,14 +3519,13 @@
                                         </svg>
                                     </div>
                                 </label>
-
-                                <!-- P3-D AZ ERP Purchase Details -->
-                                <label class="slot-select-card" for="slot-opt-p3_details_az">
-                                    <input type="checkbox" name="cleaner-target-slot" id="slot-opt-p3_details_az" value="p3_details_az">
-                                    <div class="slot-select-badge badge-p3-az">P3-AZ</div>
+                                <!-- p3_det_az -->
+                                <label class="slot-select-card" for="slot-opt-p3_det_az">
+                                    <input type="checkbox" name="cleaner-target-slot" id="slot-opt-p3_det_az" value="p3_det_az">
+                                    <div class="slot-select-badge badge-p3-az">P3</div>
                                     <div class="slot-select-info">
                                         <span class="slot-select-name">ERP Purchase Details (AZ)</span>
-                                        <span class="slot-select-series">Header: "Invoice" &bull; CB27P, KT27P, RZ27P, ET27P, KK27P</span>
+                                        <span class="slot-select-series">Header: "Invoice" • CB27P, KT27P, RZ27P, ET27P, KK27P</span>
                                     </div>
                                     <div class="slot-select-check">
                                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
@@ -3067,14 +3533,13 @@
                                         </svg>
                                     </div>
                                 </label>
-
-                                <!-- P2-D AZ Zoho Purchase Details -->
-                                <label class="slot-select-card" for="slot-opt-p2_details_az">
-                                    <input type="checkbox" name="cleaner-target-slot" id="slot-opt-p2_details_az" value="p2_details_az">
-                                    <div class="slot-select-badge badge-p2-az">P2-AZ</div>
+                                <!-- p2_det_az -->
+                                <label class="slot-select-card" for="slot-opt-p2_det_az">
+                                    <input type="checkbox" name="cleaner-target-slot" id="slot-opt-p2_det_az" value="p2_det_az">
+                                    <div class="slot-select-badge badge-p2-az">P2</div>
                                     <div class="slot-select-info">
                                         <span class="slot-select-name">Zoho Purchase Details (AZ)</span>
-                                        <span class="slot-select-series">Header: "transaction_number" &bull; CB27P, KT27P, RZ27P...</span>
+                                        <span class="slot-select-series">Header: "transaction_number" • CB27P, KT27P, RZ27P...</span>
                                     </div>
                                     <div class="slot-select-check">
                                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
@@ -3084,21 +3549,20 @@
                                 </label>
                             </div>
                         </div>
-
-                        <!-- Group 2: Credit Notes (Tab 2) -->
-                        <div class="slot-select-group">
+                        <!-- Group: Credit Notes • AJ&MY&FK -->
+                        <div class="slot-select-group" data-modal-section="cn" data-modal-channel="aj_my_fk">
                             <div class="slot-group-title">
-                                <span class="group-dot dot-cn"></span>
-                                <span>Credit Notes (Tab 2)</span>
+                                <span class="group-dot dot-cn dot-all"></span>
+                                <span>Credit Notes • AJ&amp;MY&amp;FK</span>
                             </div>
                             <div class="slot-cards-selection-grid">
-                                <!-- C3 ERP Credit Notes -->
-                                <label class="slot-select-card" for="slot-opt-c3">
-                                    <input type="checkbox" name="cleaner-target-slot" id="slot-opt-c3" value="c3">
+                                <!-- c3_cn_aj_my_fk -->
+                                <label class="slot-select-card" for="slot-opt-c3_cn_aj_my_fk">
+                                    <input type="checkbox" name="cleaner-target-slot" id="slot-opt-c3_cn_aj_my_fk" value="c3_cn_aj_my_fk">
                                     <div class="slot-select-badge badge-c3">C3</div>
                                     <div class="slot-select-info">
-                                        <span class="slot-select-name">ERP Credit Notes</span>
-                                        <span class="slot-select-series">Retains AJ27SCN, MY27SCN, RCGJ12627...</span>
+                                        <span class="slot-select-name">ERP Credit Notes (AJ&amp;MY&amp;FK)</span>
+                                        <span class="slot-select-series">Retains AJ27SCN, MY27SCN, FK27SCN, RCGJ12627</span>
                                     </div>
                                     <div class="slot-select-check">
                                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
@@ -3106,14 +3570,13 @@
                                         </svg>
                                     </div>
                                 </label>
-
-                                <!-- C2 Zoho Credit Notes -->
-                                <label class="slot-select-card" for="slot-opt-c2">
-                                    <input type="checkbox" name="cleaner-target-slot" id="slot-opt-c2" value="c2">
+                                <!-- c2_cn_aj_my_fk -->
+                                <label class="slot-select-card" for="slot-opt-c2_cn_aj_my_fk">
+                                    <input type="checkbox" name="cleaner-target-slot" id="slot-opt-c2_cn_aj_my_fk" value="c2_cn_aj_my_fk">
                                     <div class="slot-select-badge badge-c2">C2</div>
                                     <div class="slot-select-info">
-                                        <span class="slot-select-name">Zoho Credit Notes</span>
-                                        <span class="slot-select-series">Retains AJ27SCN, MY27SCN, RCGJ12627...</span>
+                                        <span class="slot-select-name">Zoho Credit Notes (AJ&amp;MY&amp;FK)</span>
+                                        <span class="slot-select-series">Retains AJ27SCN, MY27SCN, FK27SCN, RCGJ12627</span>
                                     </div>
                                     <div class="slot-select-check">
                                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
@@ -3123,21 +3586,20 @@
                                 </label>
                             </div>
                         </div>
-
-                        <!-- Group 3: Debit Notes (Tab 3) -->
-                        <div class="slot-select-group">
+                        <!-- Group: Credit Notes • AJ -->
+                        <div class="slot-select-group" data-modal-section="cn" data-modal-channel="aj">
                             <div class="slot-group-title">
-                                <span class="group-dot dot-dn"></span>
-                                <span>Debit Notes (Tab 3)</span>
+                                <span class="group-dot dot-cn dot-aj"></span>
+                                <span>Credit Notes • AJ</span>
                             </div>
                             <div class="slot-cards-selection-grid">
-                                <!-- D3 ERP Debit Notes -->
-                                <label class="slot-select-card" for="slot-opt-d3">
-                                    <input type="checkbox" name="cleaner-target-slot" id="slot-opt-d3" value="d3">
-                                    <div class="slot-select-badge badge-d3">D3</div>
+                                <!-- c3_cn_aj -->
+                                <label class="slot-select-card" for="slot-opt-c3_cn_aj">
+                                    <input type="checkbox" name="cleaner-target-slot" id="slot-opt-c3_cn_aj" value="c3_cn_aj">
+                                    <div class="slot-select-badge badge-c3">C3</div>
                                     <div class="slot-select-info">
-                                        <span class="slot-select-name">ERP Debit Notes</span>
-                                        <span class="slot-select-series">Retains AJ27PDN, MY27PDN, PCGJ12627...</span>
+                                        <span class="slot-select-name">ERP Credit Notes (AJ)</span>
+                                        <span class="slot-select-series">Retains AJ27SCN, RCGJ12627</span>
                                     </div>
                                     <div class="slot-select-check">
                                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
@@ -3145,14 +3607,235 @@
                                         </svg>
                                     </div>
                                 </label>
-
-                                <!-- D2 Zoho Debit Notes -->
-                                <label class="slot-select-card" for="slot-opt-d2">
-                                    <input type="checkbox" name="cleaner-target-slot" id="slot-opt-d2" value="d2">
+                                <!-- c2_cn_aj -->
+                                <label class="slot-select-card" for="slot-opt-c2_cn_aj">
+                                    <input type="checkbox" name="cleaner-target-slot" id="slot-opt-c2_cn_aj" value="c2_cn_aj">
+                                    <div class="slot-select-badge badge-c2">C2</div>
+                                    <div class="slot-select-info">
+                                        <span class="slot-select-name">Zoho Credit Notes (AJ)</span>
+                                        <span class="slot-select-series">Retains AJ27SCN, RCGJ12627</span>
+                                    </div>
+                                    <div class="slot-select-check">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                                            <polyline points="20 6 9 17 4 12"></polyline>
+                                        </svg>
+                                    </div>
+                                </label>
+                            </div>
+                        </div>
+                        <!-- Group: Credit Notes • MY -->
+                        <div class="slot-select-group" data-modal-section="cn" data-modal-channel="my">
+                            <div class="slot-group-title">
+                                <span class="group-dot dot-cn dot-my"></span>
+                                <span>Credit Notes • MY</span>
+                            </div>
+                            <div class="slot-cards-selection-grid">
+                                <!-- c3_cn_my -->
+                                <label class="slot-select-card" for="slot-opt-c3_cn_my">
+                                    <input type="checkbox" name="cleaner-target-slot" id="slot-opt-c3_cn_my" value="c3_cn_my">
+                                    <div class="slot-select-badge badge-c3">C3</div>
+                                    <div class="slot-select-info">
+                                        <span class="slot-select-name">ERP Credit Notes (MY)</span>
+                                        <span class="slot-select-series">Retains MY27SCN, RCGJ12627</span>
+                                    </div>
+                                    <div class="slot-select-check">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                                            <polyline points="20 6 9 17 4 12"></polyline>
+                                        </svg>
+                                    </div>
+                                </label>
+                                <!-- c2_cn_my -->
+                                <label class="slot-select-card" for="slot-opt-c2_cn_my">
+                                    <input type="checkbox" name="cleaner-target-slot" id="slot-opt-c2_cn_my" value="c2_cn_my">
+                                    <div class="slot-select-badge badge-c2">C2</div>
+                                    <div class="slot-select-info">
+                                        <span class="slot-select-name">Zoho Credit Notes (MY)</span>
+                                        <span class="slot-select-series">Retains MY27SCN, RCGJ12627</span>
+                                    </div>
+                                    <div class="slot-select-check">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                                            <polyline points="20 6 9 17 4 12"></polyline>
+                                        </svg>
+                                    </div>
+                                </label>
+                            </div>
+                        </div>
+                        <!-- Group: Credit Notes • FK -->
+                        <div class="slot-select-group" data-modal-section="cn" data-modal-channel="fk">
+                            <div class="slot-group-title">
+                                <span class="group-dot dot-cn dot-fk"></span>
+                                <span>Credit Notes • FK</span>
+                            </div>
+                            <div class="slot-cards-selection-grid">
+                                <!-- c3_cn_fk -->
+                                <label class="slot-select-card" for="slot-opt-c3_cn_fk">
+                                    <input type="checkbox" name="cleaner-target-slot" id="slot-opt-c3_cn_fk" value="c3_cn_fk">
+                                    <div class="slot-select-badge badge-c3">C3</div>
+                                    <div class="slot-select-info">
+                                        <span class="slot-select-name">ERP Credit Notes (FK)</span>
+                                        <span class="slot-select-series">Retains FK27SCN, RCGJ12627</span>
+                                    </div>
+                                    <div class="slot-select-check">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                                            <polyline points="20 6 9 17 4 12"></polyline>
+                                        </svg>
+                                    </div>
+                                </label>
+                                <!-- c2_cn_fk -->
+                                <label class="slot-select-card" for="slot-opt-c2_cn_fk">
+                                    <input type="checkbox" name="cleaner-target-slot" id="slot-opt-c2_cn_fk" value="c2_cn_fk">
+                                    <div class="slot-select-badge badge-c2">C2</div>
+                                    <div class="slot-select-info">
+                                        <span class="slot-select-name">Zoho Credit Notes (FK)</span>
+                                        <span class="slot-select-series">Retains FK27SCN, RCGJ12627</span>
+                                    </div>
+                                    <div class="slot-select-check">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                                            <polyline points="20 6 9 17 4 12"></polyline>
+                                        </svg>
+                                    </div>
+                                </label>
+                            </div>
+                        </div>
+                        <!-- Group: Debit Notes • AJ&MY&FK -->
+                        <div class="slot-select-group" data-modal-section="dn" data-modal-channel="aj_my_fk">
+                            <div class="slot-group-title">
+                                <span class="group-dot dot-dn dot-all"></span>
+                                <span>Debit Notes • AJ&amp;MY&amp;FK</span>
+                            </div>
+                            <div class="slot-cards-selection-grid">
+                                <!-- d3_dn_aj_my_fk -->
+                                <label class="slot-select-card" for="slot-opt-d3_dn_aj_my_fk">
+                                    <input type="checkbox" name="cleaner-target-slot" id="slot-opt-d3_dn_aj_my_fk" value="d3_dn_aj_my_fk">
+                                    <div class="slot-select-badge badge-d3">D3</div>
+                                    <div class="slot-select-info">
+                                        <span class="slot-select-name">ERP Debit Notes (AJ&amp;MY&amp;FK)</span>
+                                        <span class="slot-select-series">Retains AJ27PDN, MY27PDN, FK27PDN, PCGJ12627</span>
+                                    </div>
+                                    <div class="slot-select-check">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                                            <polyline points="20 6 9 17 4 12"></polyline>
+                                        </svg>
+                                    </div>
+                                </label>
+                                <!-- d2_dn_aj_my_fk -->
+                                <label class="slot-select-card" for="slot-opt-d2_dn_aj_my_fk">
+                                    <input type="checkbox" name="cleaner-target-slot" id="slot-opt-d2_dn_aj_my_fk" value="d2_dn_aj_my_fk">
                                     <div class="slot-select-badge badge-d2">D2</div>
                                     <div class="slot-select-info">
-                                        <span class="slot-select-name">Zoho Debit Notes</span>
-                                        <span class="slot-select-series">Retains AJ27PDN, MY27PDN, PCGJ12627...</span>
+                                        <span class="slot-select-name">Zoho Debit Notes (AJ&amp;MY&amp;FK)</span>
+                                        <span class="slot-select-series">Retains AJ27PDN, MY27PDN, FK27PDN, PCGJ12627</span>
+                                    </div>
+                                    <div class="slot-select-check">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                                            <polyline points="20 6 9 17 4 12"></polyline>
+                                        </svg>
+                                    </div>
+                                </label>
+                            </div>
+                        </div>
+                        <!-- Group: Debit Notes • AJ -->
+                        <div class="slot-select-group" data-modal-section="dn" data-modal-channel="aj">
+                            <div class="slot-group-title">
+                                <span class="group-dot dot-dn dot-aj"></span>
+                                <span>Debit Notes • AJ</span>
+                            </div>
+                            <div class="slot-cards-selection-grid">
+                                <!-- d3_dn_aj -->
+                                <label class="slot-select-card" for="slot-opt-d3_dn_aj">
+                                    <input type="checkbox" name="cleaner-target-slot" id="slot-opt-d3_dn_aj" value="d3_dn_aj">
+                                    <div class="slot-select-badge badge-d3">D3</div>
+                                    <div class="slot-select-info">
+                                        <span class="slot-select-name">ERP Debit Notes (AJ)</span>
+                                        <span class="slot-select-series">Retains AJ27PDN, PCGJ12627</span>
+                                    </div>
+                                    <div class="slot-select-check">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                                            <polyline points="20 6 9 17 4 12"></polyline>
+                                        </svg>
+                                    </div>
+                                </label>
+                                <!-- d2_dn_aj -->
+                                <label class="slot-select-card" for="slot-opt-d2_dn_aj">
+                                    <input type="checkbox" name="cleaner-target-slot" id="slot-opt-d2_dn_aj" value="d2_dn_aj">
+                                    <div class="slot-select-badge badge-d2">D2</div>
+                                    <div class="slot-select-info">
+                                        <span class="slot-select-name">Zoho Debit Notes (AJ)</span>
+                                        <span class="slot-select-series">Retains AJ27PDN, PCGJ12627</span>
+                                    </div>
+                                    <div class="slot-select-check">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                                            <polyline points="20 6 9 17 4 12"></polyline>
+                                        </svg>
+                                    </div>
+                                </label>
+                            </div>
+                        </div>
+                        <!-- Group: Debit Notes • MY -->
+                        <div class="slot-select-group" data-modal-section="dn" data-modal-channel="my">
+                            <div class="slot-group-title">
+                                <span class="group-dot dot-dn dot-my"></span>
+                                <span>Debit Notes • MY</span>
+                            </div>
+                            <div class="slot-cards-selection-grid">
+                                <!-- d3_dn_my -->
+                                <label class="slot-select-card" for="slot-opt-d3_dn_my">
+                                    <input type="checkbox" name="cleaner-target-slot" id="slot-opt-d3_dn_my" value="d3_dn_my">
+                                    <div class="slot-select-badge badge-d3">D3</div>
+                                    <div class="slot-select-info">
+                                        <span class="slot-select-name">ERP Debit Notes (MY)</span>
+                                        <span class="slot-select-series">Retains MY27PDN, PCGJ12627</span>
+                                    </div>
+                                    <div class="slot-select-check">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                                            <polyline points="20 6 9 17 4 12"></polyline>
+                                        </svg>
+                                    </div>
+                                </label>
+                                <!-- d2_dn_my -->
+                                <label class="slot-select-card" for="slot-opt-d2_dn_my">
+                                    <input type="checkbox" name="cleaner-target-slot" id="slot-opt-d2_dn_my" value="d2_dn_my">
+                                    <div class="slot-select-badge badge-d2">D2</div>
+                                    <div class="slot-select-info">
+                                        <span class="slot-select-name">Zoho Debit Notes (MY)</span>
+                                        <span class="slot-select-series">Retains MY27PDN, PCGJ12627</span>
+                                    </div>
+                                    <div class="slot-select-check">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                                            <polyline points="20 6 9 17 4 12"></polyline>
+                                        </svg>
+                                    </div>
+                                </label>
+                            </div>
+                        </div>
+                        <!-- Group: Debit Notes • FK -->
+                        <div class="slot-select-group" data-modal-section="dn" data-modal-channel="fk">
+                            <div class="slot-group-title">
+                                <span class="group-dot dot-dn dot-fk"></span>
+                                <span>Debit Notes • FK</span>
+                            </div>
+                            <div class="slot-cards-selection-grid">
+                                <!-- d3_dn_fk -->
+                                <label class="slot-select-card" for="slot-opt-d3_dn_fk">
+                                    <input type="checkbox" name="cleaner-target-slot" id="slot-opt-d3_dn_fk" value="d3_dn_fk">
+                                    <div class="slot-select-badge badge-d3">D3</div>
+                                    <div class="slot-select-info">
+                                        <span class="slot-select-name">ERP Debit Notes (FK)</span>
+                                        <span class="slot-select-series">Retains FK27PDN, PCGJ12627</span>
+                                    </div>
+                                    <div class="slot-select-check">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                                            <polyline points="20 6 9 17 4 12"></polyline>
+                                        </svg>
+                                    </div>
+                                </label>
+                                <!-- d2_dn_fk -->
+                                <label class="slot-select-card" for="slot-opt-d2_dn_fk">
+                                    <input type="checkbox" name="cleaner-target-slot" id="slot-opt-d2_dn_fk" value="d2_dn_fk">
+                                    <div class="slot-select-badge badge-d2">D2</div>
+                                    <div class="slot-select-info">
+                                        <span class="slot-select-name">Zoho Debit Notes (FK)</span>
+                                        <span class="slot-select-series">Retains FK27PDN, PCGJ12627</span>
                                     </div>
                                     <div class="slot-select-check">
                                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
@@ -3166,14 +3849,19 @@
 
                     <!-- Modal Footer -->
                     <div class="cleaner-modal-footer">
-                        <button type="button" class="glass-btn" id="btn-cancel-send-cleaner">Cancel</button>
-                        <button type="button" class="glass-btn glass-btn-cleaner action-btn-large" id="btn-confirm-send-cleaner">
-                            <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <line x1="22" y1="2" x2="11" y2="13"></line>
-                                <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
-                            </svg>
-                            <span>Send &amp; Attach File</span>
-                        </button>
+                        <div class="modal-footer-info">
+                            <span id="modal-selected-count">0 slots selected</span>
+                        </div>
+                        <div class="modal-footer-actions">
+                            <button type="button" class="glass-btn" id="btn-cancel-send-cleaner">Cancel</button>
+                            <button type="button" class="glass-btn glass-btn-cleaner action-btn-large" id="btn-confirm-send-cleaner">
+                                <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <line x1="22" y1="2" x2="11" y2="13"></line>
+                                    <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+                                </svg>
+                                <span>Send &amp; Attach File</span>
+                            </button>
+                        </div>
                     </div>
                 </div>
             </div>
