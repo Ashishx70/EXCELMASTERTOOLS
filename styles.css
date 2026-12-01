@@ -1894,13 +1894,15 @@ body.light-theme {
     gap: 1rem;
 }
 
-.sp-filename-wrap {
+.sp-filename-wrap,
+.sp-format-wrap {
     display: flex;
     align-items: center;
     gap: 0.6rem;
 }
 
-.sp-filename-wrap label {
+.sp-filename-wrap label,
+.sp-format-wrap label {
     font-size: 0.85rem;
     font-weight: 600;
     color: var(--text-secondary);

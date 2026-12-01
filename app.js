@@ -1048,10 +1048,15 @@
             purchase_summary: null,
             purchase_details: null
         };
+        let activeSpJob = null; // { jobId, outName, fmt }
 
         const btnGenerate = document.getElementById('btn-sp-generate');
         const btnClear = document.getElementById('btn-sp-clear');
+        const btnDownload = document.getElementById('btn-sp-download');
+        const btnDownloadLabel = document.getElementById('btn-sp-download-label');
         const outFilenameInput = document.getElementById('sp-output-filename');
+        const outExtLabel = document.getElementById('sp-output-ext-label');
+        const outFormatSelect = document.getElementById('sp-output-format');
         const progressBox = document.getElementById('sp-progress-box');
         const progressText = document.getElementById('sp-progress-text');
         const progressPct = document.getElementById('sp-progress-pct');
@@ -1060,6 +1065,30 @@
 
         if (outFilenameInput) {
             outFilenameInput.value = `Sale_Purchase_Master_${getTimestampString()}`;
+        }
+
+        function updateExtLabel() {
+            const fmt = outFormatSelect ? outFormatSelect.value : 'json.gz';
+            if (outExtLabel) {
+                outExtLabel.textContent = `.${fmt}`;
+            }
+        }
+
+        if (outFormatSelect) {
+            outFormatSelect.addEventListener('change', updateExtLabel);
+            updateExtLabel();
+        }
+
+        async function purgePreviousSpJob() {
+            if (activeSpJob && activeSpJob.jobId) {
+                const jid = activeSpJob.jobId;
+                activeSpJob = null;
+                try {
+                    await fetch(`/api/sale-purchase/purge/${encodeURIComponent(jid)}`, { method: 'POST' });
+                } catch (_) {
+                    // Best-effort cleanup
+                }
+            }
         }
 
         function checkAllSpReady() {
@@ -1155,12 +1184,40 @@
         });
 
         if (btnClear) {
-            btnClear.addEventListener('click', () => {
+            btnClear.addEventListener('click', async () => {
                 if (state.isProcessing) return;
+                await purgePreviousSpJob();
                 spCards.forEach(card => clearSpSlot(card.getAttribute('data-sp-key'), card));
                 if (progressBox) progressBox.style.display = 'none';
                 if (resultCard) resultCard.style.display = 'none';
-                showToast('All 4 Sale & Purchase file slots cleared.', 'info');
+                showToast('All 4 Sale & Purchase slots and server cache cleared.', 'info');
+            });
+        }
+
+        if (btnDownload) {
+            btnDownload.addEventListener('click', async () => {
+                if (!activeSpJob || !activeSpJob.jobId) {
+                    showToast('No generated file ready. Please click Generate Output File first.', 'warning');
+                    return;
+                }
+                const { jobId, outName } = activeSpJob;
+                btnDownload.disabled = true;
+                if (btnDownloadLabel) btnDownloadLabel.textContent = 'Downloading...';
+                try {
+                    const dlResp = await fetch(`/api/sale-purchase/download/${encodeURIComponent(jobId)}`);
+                    if (!dlResp.ok) {
+                        throw new Error(`Download failed (${dlResp.status})`);
+                    }
+                    const fileBlob = await dlResp.blob();
+                    downloadBlob(fileBlob, outName);
+                    showToast(`Downloaded: ${outName}`, 'success');
+                } catch (err) {
+                    console.error('Download error:', err);
+                    showToast(err.message || 'Download failed.', 'error');
+                } finally {
+                    btnDownload.disabled = false;
+                    if (btnDownloadLabel) btnDownloadLabel.textContent = `Download ${outName.split('.').slice(1).join('.').toUpperCase() || 'File'}`;
+                }
             });
         }
 
@@ -1175,14 +1232,17 @@
                 state.isProcessing = true;
                 checkAllSpReady();
                 if (resultCard) resultCard.style.display = 'none';
+                await purgePreviousSpJob();
 
                 try {
-                    updateSpProgress(5, 'Uploading 4 Excel files to Zero-RAM engine...');
+                    const selectedFmt = outFormatSelect ? outFormatSelect.value : 'json.gz';
+                    updateSpProgress(5, `Uploading 4 files for ${selectedFmt.toUpperCase()} build...`);
                     const formData = new FormData();
                     formData.append('sale_summary', spFiles.sale_summary);
                     formData.append('sale_details', spFiles.sale_details);
                     formData.append('purchase_summary', spFiles.purchase_summary);
                     formData.append('purchase_details', spFiles.purchase_details);
+                    formData.append('output_format', selectedFmt);
 
                     const rawOutName = outFilenameInput ? outFilenameInput.value.trim() : '';
                     if (rawOutName) {
@@ -1201,7 +1261,8 @@
 
                     const startData = await startResp.json();
                     const jobId = startData.job_id;
-                    const outName = startData.output_filename || 'Sale_Purchase_Master.xlsx';
+                    const outName = startData.output_filename || `Sale_Purchase_Master.${selectedFmt}`;
+                    const outFmt = startData.output_format || selectedFmt;
 
                     // Poll async background job status (prevents Render 100s HTTP timeout)
                     let finalStatus = null;
@@ -1219,45 +1280,44 @@
                             break;
                         }
                         if (statusData.status === 'error') {
-                            throw new Error(statusData.error || 'Excel build failed on server.');
+                            throw new Error(statusData.error || 'File build failed on server.');
                         }
                     }
 
-                    updateSpProgress(99, 'Downloading Master Excel...');
-                    const dlResp = await fetch(`/api/sale-purchase/download/${encodeURIComponent(jobId)}`);
-                    if (!dlResp.ok) {
-                        throw new Error(`Download failed (${dlResp.status})`);
-                    }
+                    // Store job reference for explicit user click download (NO auto-download)
+                    activeSpJob = { jobId, outName, fmt: outFmt };
 
-                    const excelBlob = await dlResp.blob();
-                    downloadBlob(excelBlob, outName);
-
-                    updateSpProgress(100, 'Completed & Downloaded!');
+                    updateSpProgress(100, 'File ready! Click Download button below.');
                     const stats = (finalStatus && finalStatus.stats) || {};
                     const elSaleRows = document.getElementById('sp-stat-sale-rows');
                     const elSaleDups = document.getElementById('sp-stat-sale-dups');
                     const elPurRows = document.getElementById('sp-stat-pur-rows');
                     const elPurDups = document.getElementById('sp-stat-pur-dups');
+                    const elSize = document.getElementById('sp-stat-size');
+                    const elFmt = document.getElementById('sp-stat-format');
                     const elRam = document.getElementById('sp-stat-ram');
                     const elDur = document.getElementById('sp-stat-duration');
-                    const elFy = document.getElementById('sp-stat-fy');
+                    const elHeading = document.getElementById('sp-result-heading');
                     const elInfo = document.getElementById('sp-result-info');
 
                     if (elSaleRows) elSaleRows.textContent = (stats.sale_count || 0).toLocaleString();
                     if (elSaleDups) elSaleDups.textContent = `${(stats.sale_duplicates || 0).toLocaleString()} duplicates skipped`;
                     if (elPurRows) elPurRows.textContent = (stats.purchase_count || 0).toLocaleString();
                     if (elPurDups) elPurDups.textContent = `${(stats.purchase_duplicates || 0).toLocaleString()} duplicates skipped`;
+                    if (elSize) elSize.textContent = formatBytes(stats.output_size_bytes || 0);
+                    if (elFmt) elFmt.textContent = `Format: ${outFmt.toUpperCase()} • FY ${stats.financial_year || '-'}`;
                     if (elRam) elRam.textContent = `${Number(stats.memory_peak_mb || 0).toFixed(1)} MB`;
-                    if (elDur) elDur.textContent = `${Number(stats.duration_seconds || 0).toFixed(2)}s`;
-                    if (elFy) elFy.textContent = `Sheet: ${stats.financial_year || '-'}`;
-                    if (elInfo) elInfo.textContent = `${outName} • Cols A–BR (70 Columns) • Server temp wiped`;
+                    if (elDur) elDur.textContent = `${Number(stats.duration_seconds || 0).toFixed(2)}s • 512 MB Safe`;
+                    if (elHeading) elHeading.textContent = `${outName} Ready`;
+                    if (elInfo) elInfo.textContent = `Click "Download" to save (${formatBytes(stats.output_size_bytes || 0)})`;
+                    if (btnDownloadLabel) btnDownloadLabel.textContent = `Download ${outFmt.toUpperCase()}`;
 
                     if (resultCard) resultCard.style.display = 'block';
-                    showToast(`Master Excel downloaded: ${outName}`, 'success');
+                    showToast(`Ready! Click Download to save ${outName}`, 'success');
                 } catch (err) {
                     console.error('Sale & Purchase Builder error:', err);
                     updateSpProgress(0, `Error: ${err.message}`);
-                    showToast(err.message || 'Failed to generate Excel.', 'error');
+                    showToast(err.message || 'Failed to generate output file.', 'error');
                 } finally {
                     state.isProcessing = false;
                     checkAllSpReady();

@@ -256,12 +256,12 @@
                         </div>
                         <h3 class="mode-title">Sale &amp; Purchase Builder</h3>
                         <p class="mode-detail">
-                            Upload 4 Sale &amp; Purchase sheets and download the complete A–BR Master Excel directly with zero UI lag.
+                            Upload 4 Sale &amp; Purchase sheets and generate JSON.GZ, CSV, or A–BR Excel with manual download.
                         </p>
                         <div class="mode-meta">
-                            <span>Zero-RAM Streaming</span>
+                            <span>JSON.GZ / CSV / XLSX</span>
                             <span class="dot-separator">•</span>
-                            <span>Direct Excel Only</span>
+                            <span>Zero-RAM Streaming</span>
                         </div>
                     </label>
                 </div>
@@ -2612,7 +2612,7 @@
                     </div>
                 </div>
 
-                <!-- Output Name & Action Bar -->
+                <!-- Output Name, Format & Action Bar -->
                 <div class="sp-bottom-bar">
                     <div class="sp-left-controls">
                         <button type="button" class="glass-btn" id="btn-sp-clear">
@@ -2626,18 +2626,24 @@
                             <label for="sp-output-filename">Output File:</label>
                             <div class="filename-input-wrap">
                                 <input type="text" id="sp-output-filename" class="form-input" value="Sale_Purchase_Master">
-                                <span class="file-ext-label">.xlsx</span>
+                                <span class="file-ext-label" id="sp-output-ext-label">.json.gz</span>
                             </div>
+                        </div>
+                        <div class="sp-format-wrap">
+                            <label for="sp-output-format">Format:</label>
+                            <select id="sp-output-format" class="form-input form-select-sm">
+                                <option value="json.gz" selected>JSON Compressed (.json.gz) - Default</option>
+                                <option value="csv">CSV Spreadsheet (.csv)</option>
+                                <option value="xlsx">Excel Workbook (.xlsx)</option>
+                            </select>
                         </div>
                     </div>
 
                     <button type="button" class="glass-btn glass-btn-primary action-btn-large" id="btn-sp-generate" disabled>
                         <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-                            <polyline points="7 10 12 15 17 10"></polyline>
-                            <line x1="12" y1="15" x2="12" y2="3"></line>
+                            <path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"></path>
                         </svg>
-                        <span>Generate &amp; Download Excel</span>
+                        <span>Generate Output File</span>
                     </button>
                 </div>
 
@@ -2652,7 +2658,7 @@
                     </div>
                 </div>
 
-                <!-- Compact Completion Metrics (No UI Data Table) -->
+                <!-- Compact Completion Card with Manual Download Button (No UI Data Table) -->
                 <div class="cleaning-stats-card" id="sp-result-card" style="display: none; margin-top: 1.25rem;">
                     <div class="stats-header">
                         <div class="stats-title-wrap">
@@ -2663,10 +2669,18 @@
                                 </svg>
                             </div>
                             <div>
-                                <h3 class="stats-heading">Master Excel Generated &amp; Downloaded</h3>
-                                <p class="stats-subtext" id="sp-result-info">Cols A–BR (70 Columns) • Server temp files wiped</p>
+                                <h3 class="stats-heading" id="sp-result-heading">Output File Ready for Download</h3>
+                                <p class="stats-subtext" id="sp-result-info">Ready • Click Download to save</p>
                             </div>
                         </div>
+                        <button type="button" class="glass-btn glass-btn-primary action-btn-large" id="btn-sp-download">
+                            <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                <polyline points="7 10 12 15 17 10"></polyline>
+                                <line x1="12" y1="15" x2="12" y2="3"></line>
+                            </svg>
+                            <span id="btn-sp-download-label">Download File</span>
+                        </button>
                     </div>
                     <div class="stats-metrics-grid">
                         <div class="metric-box">
@@ -2680,14 +2694,14 @@
                             <span class="metric-sub" id="sp-stat-pur-dups">0 duplicates skipped</span>
                         </div>
                         <div class="metric-box">
-                            <span class="metric-label">Peak Server RAM</span>
-                            <span class="metric-value text-info" id="sp-stat-ram">0 MB</span>
-                            <span class="metric-sub">512 MB Render Safe</span>
+                            <span class="metric-label">Output Size</span>
+                            <span class="metric-value text-primary" id="sp-stat-size">0 MB</span>
+                            <span class="metric-sub" id="sp-stat-format">JSON.GZ</span>
                         </div>
                         <div class="metric-box">
-                            <span class="metric-label">Build Time</span>
-                            <span class="metric-value" id="sp-stat-duration">0.0s</span>
-                            <span class="metric-sub" id="sp-stat-fy">FY -</span>
+                            <span class="metric-label">Peak Server RAM</span>
+                            <span class="metric-value text-info" id="sp-stat-ram">0 MB</span>
+                            <span class="metric-sub" id="sp-stat-duration">0.0s • 512 MB Safe</span>
                         </div>
                     </div>
                 </div>

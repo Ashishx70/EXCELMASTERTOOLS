@@ -8,6 +8,9 @@ Designed to stay strictly under 50 MB Peak RAM on Render (512 MB limit).
 import os
 import re
 import gc
+import csv
+import gzip
+import json
 import math
 import time
 import uuid
@@ -72,6 +75,52 @@ PURCHASE_OUTPUT_HEADERS = [
 ]
 
 MASTER_HEADERS = SALE_OUTPUT_HEADERS + [""] + PURCHASE_OUTPUT_HEADERS
+
+SALE_JSON_KEYS = [
+    "no", "invoice_no", "type", "invoice_date", "warehouse_name",
+    "warehouse_code", "gst_no", "order_id", "item_asin", "item_sku",
+    "item_name", "hsn_number", "quantity", "item_cost", "gross",
+    "igst", "cgst", "sgst", "igst_amt", "cgst_amt", "sgst_amt",
+    "invoice", "reason", "zoho_status", "invoice_id", "state_code",
+    "sale_unique_id", "calc_qty", "calc_cost", "calc_gross",
+    "calc_igst", "calc_cgst", "calc_sgst", "calc_igst_amt",
+    "calc_cgst_amt", "calc_sgst_amt", "calc_invoice", "state_code_short"
+]
+
+PURCHASE_JSON_KEYS = [
+    "no", "invoice_no", "warehouse_name", "warehouse_code", "gst_no",
+    "order_id", "item_asin", "item_sku", "item_name", "hsn_number",
+    "quantity", "item_cost", "gross", "igst", "cgst", "sgst",
+    "igst_amt", "cgst_amt", "sgst_amt", "invoice", "purchase_unique_id",
+    "calc_qty", "calc_cost", "calc_gross", "calc_igst", "calc_cgst",
+    "calc_sgst", "calc_igst_amt", "calc_cgst_amt", "calc_sgst_amt",
+    "calc_total_amt"
+]
+
+SALE_SELECT_SQL = """
+    SELECT
+        invoice_no, type, invoice_date, warehouse_name, warehouse_code,
+        gst_no, order_id, item_asin, item_sku, item_name, hsn_number,
+        quantity, item_cost, gross, igst, cgst, sgst,
+        igst_amt, cgst_amt, sgst_amt, invoice, reason, zoho_status,
+        invoice_id, state_code, unique_id,
+        calc_qty, calc_cost, calc_gross, calc_igst, calc_cgst,
+        calc_sgst, calc_igst_amt, calc_cgst_amt, calc_sgst_amt,
+        calc_invoice, state_code_short
+    FROM sale ORDER BY seq ASC
+"""
+
+PURCHASE_SELECT_SQL = """
+    SELECT
+        invoice_no, warehouse_name, warehouse_code, gst_no, order_id,
+        item_asin, item_sku, item_name, hsn_number,
+        quantity, item_cost, gross, igst, cgst, sgst,
+        igst_amt, cgst_amt, sgst_amt, invoice, unique_id,
+        calc_qty, calc_cost, calc_gross, calc_igst, calc_cgst,
+        calc_sgst, calc_igst_amt, calc_cgst_amt, calc_sgst_amt,
+        calc_total_amt
+    FROM purchase ORDER BY seq ASC
+"""
 
 RE_STATE_SHORT = re.compile(r"\(([A-Za-z0-9]+)\)")
 RE_TRAILING_DOT_ZERO = re.compile(r"^(-?\d+)\.0+$")
@@ -367,6 +416,138 @@ PURCHASE_INSERT_SQL = """
 """
 
 
+def _export_json_gz(
+    conn: sqlite3.Connection,
+    output_filepath: str,
+    financial_year: str,
+    sale_new: int,
+    purchase_new: int,
+    sale_dups: int,
+    pur_dups: int,
+    progress_cb: Callable[[int, str], None],
+    update_peak_cb: Callable[[], None]
+):
+    """Stream Sale & Purchase datasets into a gzip-compressed JSON file (.json.gz)."""
+    progress_cb(75, "Streaming Sale & Purchase records to JSON.GZ...")
+    total_records = max(1, sale_new + purchase_new)
+    written = 0
+
+    meta_header = {
+        "financial_year": financial_year,
+        "generated_at": datetime.now().isoformat(timespec="seconds"),
+        "counts": {
+            "sale": sale_new,
+            "purchase": purchase_new,
+            "sale_duplicates": sale_dups,
+            "purchase_duplicates": pur_dups
+        },
+        "headers": {
+            "sale": SALE_OUTPUT_HEADERS,
+            "purchase": PURCHASE_OUTPUT_HEADERS
+        }
+    }
+
+    with gzip.open(output_filepath, "wt", encoding="utf-8", compresslevel=6) as gz:
+        gz.write("{\n")
+        for key_name in ("financial_year", "generated_at", "counts", "headers"):
+            gz.write(f'  {json.dumps(key_name)}: {json.dumps(meta_header[key_name], ensure_ascii=False)},\n')
+
+        # Stream Sale array
+        gz.write('  "sale": [\n')
+        sale_cur = conn.cursor()
+        sale_cur.execute(SALE_SELECT_SQL)
+        for idx, s_row in enumerate(sale_cur):
+            vals = [idx + 1] + list(s_row)
+            obj = dict(zip(SALE_JSON_KEYS, vals))
+            obj["sheet_name"] = financial_year
+            prefix = "    " if idx == 0 else ",\n    "
+            gz.write(prefix)
+            gz.write(json.dumps(obj, ensure_ascii=False))
+            written += 1
+            if written % 5000 == 0:
+                update_peak_cb()
+                progress_cb(75 + int((written / total_records) * 20), f"Compressing JSON.GZ ({written:,} / {total_records:,})...")
+        sale_cur.close()
+        gz.write("\n  ],\n")
+
+        # Stream Purchase array
+        gz.write('  "purchase": [\n')
+        pur_cur = conn.cursor()
+        pur_cur.execute(PURCHASE_SELECT_SQL)
+        for idx, p_row in enumerate(pur_cur):
+            vals = [idx + 1] + list(p_row)
+            obj = dict(zip(PURCHASE_JSON_KEYS, vals))
+            obj["sheet_name"] = financial_year
+            prefix = "    " if idx == 0 else ",\n    "
+            gz.write(prefix)
+            gz.write(json.dumps(obj, ensure_ascii=False))
+            written += 1
+            if written % 5000 == 0:
+                update_peak_cb()
+                progress_cb(75 + int((written / total_records) * 20), f"Compressing JSON.GZ ({written:,} / {total_records:,})...")
+        pur_cur.close()
+        gz.write("\n  ]\n}\n")
+
+
+def _export_csv_or_xlsx(
+    conn: sqlite3.Connection,
+    output_filepath: str,
+    financial_year: str,
+    sale_new: int,
+    purchase_new: int,
+    is_csv: bool,
+    progress_cb: Callable[[int, str], None],
+    update_peak_cb: Callable[[], None]
+):
+    """Stream A:BR side-by-side output to CSV or constant-memory XLSX."""
+    max_rows = max(sale_new, purchase_new)
+    sale_cur = conn.cursor()
+    pur_cur = conn.cursor()
+    sale_cur.execute(SALE_SELECT_SQL)
+    pur_cur.execute(PURCHASE_SELECT_SQL)
+
+    empty_sale = [""] * 38
+    empty_pur = [""] * 31
+
+    if is_csv:
+        progress_cb(75, "Streaming Master CSV (Cols A to BR)...")
+        with open(output_filepath, "w", newline="", encoding="utf-8") as f_csv:
+            writer = csv.writer(f_csv)
+            writer.writerow(MASTER_HEADERS)
+            for idx in range(max_rows):
+                s_row = sale_cur.fetchone()
+                p_row = pur_cur.fetchone()
+                sale_part = ([idx + 1] + list(s_row)) if s_row is not None else empty_sale
+                pur_part = ([idx + 1] + list(p_row)) if p_row is not None else empty_pur
+                writer.writerow(sale_part + [""] + pur_part)
+                if idx % 5000 == 0:
+                    update_peak_cb()
+                    if max_rows > 0:
+                        progress_cb(75 + int((idx / max_rows) * 20), f"Writing CSV rows ({idx:,} / {max_rows:,})...")
+    else:
+        if not HAS_XLSXWRITER:
+            raise RuntimeError("xlsxwriter is required for constant-memory Excel export.")
+        progress_cb(75, "Writing Master Excel (Cols A to BR, Constant-Memory)...")
+        wb = xlsxwriter.Workbook(output_filepath, {"constant_memory": True})
+        ws = wb.add_worksheet(financial_year[:31])
+        header_fmt = wb.add_format({"bold": True, "bg_color": "#F1F5F9", "border": 1})
+        ws.write_row(0, 0, MASTER_HEADERS, header_fmt)
+        for idx in range(max_rows):
+            s_row = sale_cur.fetchone()
+            p_row = pur_cur.fetchone()
+            sale_part = ([idx + 1] + list(s_row)) if s_row is not None else empty_sale
+            pur_part = ([idx + 1] + list(p_row)) if p_row is not None else empty_pur
+            ws.write_row(idx + 1, 0, sale_part + [""] + pur_part)
+            if idx % 5000 == 0:
+                update_peak_cb()
+                if max_rows > 0:
+                    progress_cb(75 + int((idx / max_rows) * 20), f"Writing Excel rows ({idx:,} / {max_rows:,})...")
+        wb.close()
+
+    sale_cur.close()
+    pur_cur.close()
+
+
 # ==============================================================================
 # MASTER ZERO-RAM STREAMING PIPELINE
 # ==============================================================================
@@ -376,14 +557,18 @@ def build_sale_purchase_master_excel(
     purchase_details_path: str,
     output_filepath: str,
     purchase_summary_path: Optional[str] = None,
+    output_format: str = "json.gz",
     progress_callback: Optional[Callable[[int, str], None]] = None
 ) -> Dict[str, Any]:
     """
     Process Sale Summary + Sale Details + Purchase Details (with Purchase Summary
-    validated/accepted in UI but skipped in data loop per spec) into a single
-    A:BR master Excel file using < 50 MB Peak RAM via disk-backed SQLite + xlsxwriter.
+    validated/accepted in UI but skipped in data loop per spec) into
+    JSON.GZ (default), CSV, or XLSX using disk-backed SQLite streaming.
     """
-    if not HAS_XLSXWRITER:
+    fmt = (output_format or "json.gz").strip().lower()
+    if fmt not in ("json.gz", "csv", "xlsx"):
+        raise ValueError(f"Unsupported output_format: {output_format}. Supported: json.gz, csv, xlsx")
+    if fmt == "xlsx" and not HAS_XLSXWRITER:
         raise RuntimeError("xlsxwriter is required for constant-memory Excel export.")
 
     start_time = time.time()
@@ -787,76 +972,37 @@ def build_sale_purchase_master_excel(
         purchase_new = cur.fetchone()[0]
 
         # ------------------------------------------------------------------
-        # STEP 4: CONSTANT-MEMORY SIDE-BY-SIDE EXPORT (COLS A TO BR)
+        # STEP 4: STREAM EXPORT (JSON.GZ / CSV / XLSX)
         # ------------------------------------------------------------------
-        _progress(75, "Writing Master Excel (Cols A to BR, Constant-Memory)...")
-        max_rows = max(sale_new, purchase_new)
+        sale_dups = max(0, attempted_sales - sale_new)
+        pur_dups = max(0, attempted_purchases - purchase_new)
 
-        wb = xlsxwriter.Workbook(output_filepath, {"constant_memory": True})
-        ws = wb.add_worksheet(financial_year[:31])
+        if fmt == "json.gz":
+            _export_json_gz(
+                conn=conn,
+                output_filepath=output_filepath,
+                financial_year=financial_year,
+                sale_new=sale_new,
+                purchase_new=purchase_new,
+                sale_dups=sale_dups,
+                pur_dups=pur_dups,
+                progress_cb=_progress,
+                update_peak_cb=_update_peak,
+            )
+        else:
+            _export_csv_or_xlsx(
+                conn=conn,
+                output_filepath=output_filepath,
+                financial_year=financial_year,
+                sale_new=sale_new,
+                purchase_new=purchase_new,
+                is_csv=(fmt == "csv"),
+                progress_cb=_progress,
+                update_peak_cb=_update_peak,
+            )
 
-        header_fmt = wb.add_format({"bold": True, "bg_color": "#F1F5F9", "border": 1})
-        ws.write_row(0, 0, MASTER_HEADERS, header_fmt)
-
-        sale_cur = conn.cursor()
-        pur_cur = conn.cursor()
-
-        # Re-number sequential No. cleanly from 1..N across retained unique rows
-        sale_cur.execute("""
-            SELECT
-                invoice_no, type, invoice_date, warehouse_name, warehouse_code,
-                gst_no, order_id, item_asin, item_sku, item_name, hsn_number,
-                quantity, item_cost, gross, igst, cgst, sgst,
-                igst_amt, cgst_amt, sgst_amt, invoice, reason, zoho_status,
-                invoice_id, state_code, unique_id,
-                calc_qty, calc_cost, calc_gross, calc_igst, calc_cgst,
-                calc_sgst, calc_igst_amt, calc_cgst_amt, calc_sgst_amt,
-                calc_invoice, state_code_short
-            FROM sale ORDER BY seq ASC
-        """)
-
-        pur_cur.execute("""
-            SELECT
-                invoice_no, warehouse_name, warehouse_code, gst_no, order_id,
-                item_asin, item_sku, item_name, hsn_number,
-                quantity, item_cost, gross, igst, cgst, sgst,
-                igst_amt, cgst_amt, sgst_amt, invoice, unique_id,
-                calc_qty, calc_cost, calc_gross, calc_igst, calc_cgst,
-                calc_sgst, calc_igst_amt, calc_cgst_amt, calc_sgst_amt,
-                calc_total_amt
-            FROM purchase ORDER BY seq ASC
-        """)
-
-        empty_sale = [""] * 38
-        empty_pur = [""] * 31
-
-        for idx in range(max_rows):
-            s_row = sale_cur.fetchone()
-            p_row = pur_cur.fetchone()
-
-            if s_row is not None:
-                sale_part = [idx + 1] + list(s_row)
-            else:
-                sale_part = empty_sale
-
-            if p_row is not None:
-                pur_part = [idx + 1] + list(p_row)
-            else:
-                pur_part = empty_pur
-
-            ws.write_row(idx + 1, 0, sale_part + [""] + pur_part)
-
-            if idx % 5000 == 0:
-                _update_peak()
-                if max_rows > 0:
-                    pct = 75 + int((idx / max_rows) * 20)
-                    _progress(pct, f"Writing Excel rows ({idx:,} / {max_rows:,})...")
-
-        sale_cur.close()
-        pur_cur.close()
-        wb.close()
         _update_peak()
-        _progress(98, "Finalizing workbook & cleaning temp storage...")
+        _progress(98, "Finalizing output & cleaning temp storage...")
 
     finally:
         try:
@@ -873,9 +1019,12 @@ def build_sale_purchase_master_excel(
     _update_peak()
     peak_ram_mb = round(peak_ram_bytes / (1024 * 1024), 2)
     duration = round(time.time() - start_time, 2)
+    output_size_bytes = os.path.getsize(output_filepath) if os.path.exists(output_filepath) else 0
 
     return {
         "financial_year": financial_year,
+        "output_format": fmt,
+        "output_size_bytes": output_size_bytes,
         "sale_summary_rows": sale_summary_count,
         "sale_attempted": attempted_sales,
         "sale_count": sale_new,

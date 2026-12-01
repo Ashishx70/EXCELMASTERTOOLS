@@ -223,9 +223,10 @@ async def _stream_upload_to_disk(upload: UploadFile, dest_path: str):
 def _run_sp_job_worker(
     job_id: str,
     input_paths: Dict[str, str],
-    output_path: str
+    output_path: str,
+    output_format: str
 ):
-    """Background worker executing the Zero-RAM Sale & Purchase Excel pipeline."""
+    """Background worker executing the Zero-RAM Sale & Purchase builder pipeline."""
     def _progress_cb(pct: int, stage: str):
         with SP_JOBS_LOCK:
             if job_id in SP_JOBS:
@@ -237,7 +238,7 @@ def _run_sp_job_worker(
             if job_id in SP_JOBS:
                 SP_JOBS[job_id]["status"] = "processing"
                 SP_JOBS[job_id]["progress"] = 5
-                SP_JOBS[job_id]["stage"] = "Starting Zero-RAM Excel Builder..."
+                SP_JOBS[job_id]["stage"] = f"Starting Zero-RAM {output_format.upper()} Builder..."
 
         stats = build_sale_purchase_master_excel(
             sale_summary_path=input_paths["sale_summary"],
@@ -245,6 +246,7 @@ def _run_sp_job_worker(
             purchase_details_path=input_paths["purchase_details"],
             purchase_summary_path=input_paths.get("purchase_summary"),
             output_filepath=output_path,
+            output_format=output_format,
             progress_callback=_progress_cb
         )
 
@@ -252,7 +254,7 @@ def _run_sp_job_worker(
             if job_id in SP_JOBS:
                 SP_JOBS[job_id]["status"] = "completed"
                 SP_JOBS[job_id]["progress"] = 100
-                SP_JOBS[job_id]["stage"] = "Excel ready for download!"
+                SP_JOBS[job_id]["stage"] = "File ready! Click Download to save."
                 SP_JOBS[job_id]["stats"] = stats
     except Exception as exc:
         safe_remove_file(output_path)
@@ -274,13 +276,18 @@ async def start_sale_purchase_job(
     sale_details: UploadFile = File(...),
     purchase_summary: UploadFile = File(...),
     purchase_details: UploadFile = File(...),
+    output_format: str = Form("json.gz"),
     output_filename: Optional[str] = Form(None)
 ):
     """
     Accept 4 uploaded Excel files (.xls/.xlsx), stream them to temp disk,
-    and launch a background Zero-RAM build job (immune to Render 100s timeout).
+    and launch a background Zero-RAM build job for json.gz (default), csv, or xlsx.
     """
     _cleanup_expired_sp_jobs()
+
+    fmt = (output_format or "json.gz").strip().lower()
+    if fmt not in ("json.gz", "csv", "xlsx"):
+        raise HTTPException(status_code=400, detail=f"Unsupported output_format: {fmt}. Supported: json.gz, csv, xlsx")
 
     uploads = {
         "sale_summary": sale_summary,
@@ -315,12 +322,13 @@ async def start_sale_purchase_job(
         raise HTTPException(status_code=500, detail=f"Upload failed: {str(exc)}")
 
     fy = get_financial_year()
+    target_ext = f".{fmt}"
     if output_filename and output_filename.strip():
         clean_name = re.sub(r"[^a-zA-Z0-9_.-]", "_", output_filename.strip())
-        if not clean_name.lower().endswith(".xlsx"):
-            clean_name = f"{clean_name}.xlsx"
+        clean_name = re.sub(r"\.(json\.gz|csv|xlsx)$", "", clean_name, flags=re.IGNORECASE)
+        clean_name = f"{clean_name}{target_ext}"
     else:
-        clean_name = f"Sale_Purchase_Master_{fy}.xlsx"
+        clean_name = f"Sale_Purchase_Master_{fy}{target_ext}"
 
     output_path = os.path.join(temp_dir, f"sp_out_{job_id}_{clean_name}")
 
@@ -334,18 +342,24 @@ async def start_sale_purchase_job(
             "error": None,
             "output_path": output_path,
             "output_filename": clean_name,
+            "output_format": fmt,
             "input_paths": list(input_paths.values()),
             "created_at": time.time()
         }
 
     worker = threading.Thread(
         target=_run_sp_job_worker,
-        args=(job_id, input_paths, output_path),
+        args=(job_id, input_paths, output_path, fmt),
         daemon=True
     )
     worker.start()
 
-    return {"job_id": job_id, "status": "queued", "output_filename": clean_name}
+    return {
+        "job_id": job_id,
+        "status": "queued",
+        "output_filename": clean_name,
+        "output_format": fmt
+    }
 
 
 @app.get("/api/sale-purchase/status/{job_id}")
@@ -362,43 +376,56 @@ async def get_sale_purchase_status(job_id: str):
             "stage": info["stage"],
             "stats": info["stats"],
             "error": info["error"],
-            "output_filename": info["output_filename"]
+            "output_filename": info["output_filename"],
+            "output_format": info.get("output_format", "json.gz")
         }
 
 
-def _finalize_sp_download(job_id: str, output_path: str):
-    """Cleanup generated Excel file and job record immediately after download."""
-    safe_remove_file(output_path)
-    with SP_JOBS_LOCK:
-        SP_JOBS.pop(job_id, None)
-    gc.collect()
-
-
 @app.get("/api/sale-purchase/download/{job_id}")
-async def download_sale_purchase_excel(job_id: str, background_tasks: BackgroundTasks):
-    """Download completed Sale & Purchase Master Excel and auto-wipe temp artifacts."""
+async def download_sale_purchase_output(job_id: str):
+    """Download completed Sale & Purchase output file on explicit user button click."""
     with SP_JOBS_LOCK:
         info = SP_JOBS.get(job_id)
         if not info:
-            raise HTTPException(status_code=404, detail="Job not found or already downloaded.")
+            raise HTTPException(status_code=404, detail="Job not found or expired.")
         if info["status"] != "completed":
             raise HTTPException(status_code=409, detail=f"Job is not completed (status: {info['status']}).")
         output_path = info["output_path"]
         out_filename = info["output_filename"]
+        fmt = info.get("output_format", "json.gz")
 
     if not output_path or not os.path.exists(output_path):
         raise HTTPException(status_code=404, detail="Output file no longer exists on server.")
 
-    background_tasks.add_task(_finalize_sp_download, job_id, output_path)
+    if fmt == "json.gz":
+        media_type = "application/gzip"
+    elif fmt == "csv":
+        media_type = "text/csv"
+    else:
+        media_type = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+
     return FileResponse(
         path=output_path,
-        filename=safe_header(out_filename, "Sale_Purchase_Master.xlsx"),
-        media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        filename=safe_header(out_filename, f"Sale_Purchase_Master.{fmt}"),
+        media_type=media_type,
         headers={
             "Access-Control-Expose-Headers": "*",
-            "X-Output-Filename": safe_header(out_filename, "Sale_Purchase_Master.xlsx")
+            "X-Output-Filename": safe_header(out_filename, f"Sale_Purchase_Master.{fmt}")
         }
     )
+
+
+@app.post("/api/sale-purchase/purge/{job_id}")
+async def purge_sale_purchase_job(job_id: str):
+    """Explicitly delete completed job output file from temp storage."""
+    output_path = None
+    with SP_JOBS_LOCK:
+        info = SP_JOBS.pop(job_id, None)
+        if info:
+            output_path = info.get("output_path")
+    safe_remove_file(output_path)
+    gc.collect()
+    return {"status": "purged", "job_id": job_id}
 
 
 # Mount Static Frontend (index.html, styles.css, app.js)
