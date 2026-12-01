@@ -240,6 +240,30 @@
                             <span>Sales / Pur / CN / DN</span>
                         </div>
                     </label>
+
+                    <!-- Option 7: Sale & Purchase Master Excel Builder -->
+                    <label class="mode-card" id="card-mode-sale-purchase">
+                        <input type="radio" name="mergeMode" value="sale_purchase">
+                        <div class="mode-card-header">
+                            <div class="mode-icon-box sp-icon-box">
+                                <svg class="mode-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                                    <line x1="3" y1="9" x2="21" y2="9"></line>
+                                    <line x1="12" y1="9" x2="12" y2="21"></line>
+                                </svg>
+                            </div>
+                            <span class="mode-pill sp-pill">4-File Master Excel</span>
+                        </div>
+                        <h3 class="mode-title">Sale &amp; Purchase Builder</h3>
+                        <p class="mode-detail">
+                            Upload 4 Sale &amp; Purchase sheets and download the complete A–BR Master Excel directly with zero UI lag.
+                        </p>
+                        <div class="mode-meta">
+                            <span>Zero-RAM Streaming</span>
+                            <span class="dot-separator">•</span>
+                            <span>Direct Excel Only</span>
+                        </div>
+                    </label>
                 </div>
 
                 <!-- Zoho Sub-Options Panel (Normal, Sale, Purchase) -->
@@ -2456,6 +2480,216 @@
                         </svg>
                         <span>Clean Selected Files</span>
                     </button>
+                </div>
+            </section>
+
+            <!-- Dedicated Sale & Purchase 4-File Master Builder Workspace -->
+            <section class="section-card sp-workspace-section" id="sale-purchase-workspace" style="display: none;">
+                <div class="section-header">
+                    <div class="section-title-wrap">
+                        <svg class="section-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                            <line x1="3" y1="9" x2="21" y2="9"></line>
+                            <line x1="12" y1="9" x2="12" y2="21"></line>
+                        </svg>
+                        <div>
+                            <h2 class="section-heading">Sale &amp; Purchase Master Excel Builder (Cols A–BR)</h2>
+                            <p class="section-desc">Upload all 4 files (.xlsx / .xls) &bull; Current-batch deduplication &bull; Direct Excel export (No UI data preview)</p>
+                        </div>
+                    </div>
+                    <div class="safe-badge" title="Streams via temp SQLite and constant-memory xlsxwriter with async background job">
+                        <svg class="safe-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                        </svg>
+                        <span>Zero-RAM • No Render Timeout</span>
+                    </div>
+                </div>
+
+                <!-- 4 Required Upload Slots -->
+                <div class="slots-grid">
+                    <!-- Slot 1: Sale Summary -->
+                    <div class="sp-slot-card" id="sp-card-sale_summary" data-sp-key="sale_summary">
+                        <input type="file" class="sp-file-input" id="sp-input-sale_summary" accept=".xlsx,.xlsm,.xls" style="display: none;">
+                        <div class="slot-left-badge badge-s2">SALE SUM</div>
+                        <div class="slot-info">
+                            <div class="slot-title-wrap">
+                                <h4 class="slot-title">1. Sale Summary</h4>
+                                <span class="slot-source-pill pill-s2">VLOOKUP Source</span>
+                            </div>
+                            <p class="slot-subtitle">Provides TYPE (Col C), invoice id (Col Y), State Code (Col Z / AL)</p>
+                            <span class="slot-hint">Key: New Invoice No. &bull; Header Row 2</span>
+                            <div class="slot-file-meta" style="display: none;">
+                                <span class="slot-filename"></span>
+                                <span class="slot-filesize"></span>
+                                <button type="button" class="btn-slot-remove" title="Remove this file">&times;</button>
+                            </div>
+                        </div>
+                        <div class="slot-action-icon">
+                            <svg class="slot-cloud-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                <polyline points="17 8 12 3 7 8"></polyline>
+                                <line x1="12" y1="3" x2="12" y2="15"></line>
+                            </svg>
+                        </div>
+                    </div>
+
+                    <!-- Slot 2: Sale Details -->
+                    <div class="sp-slot-card" id="sp-card-sale_details" data-sp-key="sale_details">
+                        <input type="file" class="sp-file-input" id="sp-input-sale_details" accept=".xlsx,.xlsm,.xls" style="display: none;">
+                        <div class="slot-left-badge badge-s3">SALE DET</div>
+                        <div class="slot-info">
+                            <div class="slot-title-wrap">
+                                <h4 class="slot-title">2. Sale Item Details</h4>
+                                <span class="slot-source-pill pill-s3">Cols A–AL (38)</span>
+                            </div>
+                            <p class="slot-subtitle">Main Sale lines, GST calculation &amp; SALE UNIQUE ID deduplication</p>
+                            <span class="slot-hint">Header Row 2 &bull; Data Row 3+</span>
+                            <div class="slot-file-meta" style="display: none;">
+                                <span class="slot-filename"></span>
+                                <span class="slot-filesize"></span>
+                                <button type="button" class="btn-slot-remove" title="Remove this file">&times;</button>
+                            </div>
+                        </div>
+                        <div class="slot-action-icon">
+                            <svg class="slot-cloud-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                <polyline points="17 8 12 3 7 8"></polyline>
+                                <line x1="12" y1="3" x2="12" y2="15"></line>
+                            </svg>
+                        </div>
+                    </div>
+
+                    <!-- Slot 3: Purchase Summary -->
+                    <div class="sp-slot-card" id="sp-card-purchase_summary" data-sp-key="purchase_summary">
+                        <input type="file" class="sp-file-input" id="sp-input-purchase_summary" accept=".xlsx,.xlsm,.xls" style="display: none;">
+                        <div class="slot-left-badge badge-p2">PUR SUM</div>
+                        <div class="slot-info">
+                            <div class="slot-title-wrap">
+                                <h4 class="slot-title">3. Purchase Summary</h4>
+                                <span class="slot-source-pill pill-p2">Required Slot</span>
+                            </div>
+                            <p class="slot-subtitle">Validated on upload (skipped during processing for maximum speed)</p>
+                            <span class="slot-hint">Required 4th file &bull; .xlsx / .xls</span>
+                            <div class="slot-file-meta" style="display: none;">
+                                <span class="slot-filename"></span>
+                                <span class="slot-filesize"></span>
+                                <button type="button" class="btn-slot-remove" title="Remove this file">&times;</button>
+                            </div>
+                        </div>
+                        <div class="slot-action-icon">
+                            <svg class="slot-cloud-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                <polyline points="17 8 12 3 7 8"></polyline>
+                                <line x1="12" y1="3" x2="12" y2="15"></line>
+                            </svg>
+                        </div>
+                    </div>
+
+                    <!-- Slot 4: Purchase Details -->
+                    <div class="sp-slot-card" id="sp-card-purchase_details" data-sp-key="purchase_details">
+                        <input type="file" class="sp-file-input" id="sp-input-purchase_details" accept=".xlsx,.xlsm,.xls" style="display: none;">
+                        <div class="slot-left-badge badge-p3">PUR DET</div>
+                        <div class="slot-info">
+                            <div class="slot-title-wrap">
+                                <h4 class="slot-title">4. Purchase Item Details</h4>
+                                <span class="slot-source-pill pill-p3">Cols AN–BR (31)</span>
+                            </div>
+                            <p class="slot-subtitle">Smart Item Cost detection, GST calculation &amp; PURCHASE UNIQUE ID dedup</p>
+                            <span class="slot-hint">Header Row 2 &bull; Data Row 3+</span>
+                            <div class="slot-file-meta" style="display: none;">
+                                <span class="slot-filename"></span>
+                                <span class="slot-filesize"></span>
+                                <button type="button" class="btn-slot-remove" title="Remove this file">&times;</button>
+                            </div>
+                        </div>
+                        <div class="slot-action-icon">
+                            <svg class="slot-cloud-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                <polyline points="17 8 12 3 7 8"></polyline>
+                                <line x1="12" y1="3" x2="12" y2="15"></line>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Output Name & Action Bar -->
+                <div class="sp-bottom-bar">
+                    <div class="sp-left-controls">
+                        <button type="button" class="glass-btn" id="btn-sp-clear">
+                            <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <polyline points="3 6 5 6 21 6"></polyline>
+                                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                            </svg>
+                            <span>Clear All (4)</span>
+                        </button>
+                        <div class="sp-filename-wrap">
+                            <label for="sp-output-filename">Output File:</label>
+                            <div class="filename-input-wrap">
+                                <input type="text" id="sp-output-filename" class="form-input" value="Sale_Purchase_Master">
+                                <span class="file-ext-label">.xlsx</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="button" class="glass-btn glass-btn-primary action-btn-large" id="btn-sp-generate" disabled>
+                        <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                            <polyline points="7 10 12 15 17 10"></polyline>
+                            <line x1="12" y1="15" x2="12" y2="3"></line>
+                        </svg>
+                        <span>Generate &amp; Download Excel</span>
+                    </button>
+                </div>
+
+                <!-- Live Async Progress Box -->
+                <div class="progress-box" id="sp-progress-box" style="display: none; margin-top: 1.25rem;">
+                    <div class="progress-header">
+                        <span class="progress-title" id="sp-progress-text">Uploading files...</span>
+                        <span class="progress-percentage" id="sp-progress-pct">0%</span>
+                    </div>
+                    <div class="progress-bar-bg">
+                        <div class="progress-bar-fill" id="sp-progress-fill" style="width: 0%;"></div>
+                    </div>
+                </div>
+
+                <!-- Compact Completion Metrics (No UI Data Table) -->
+                <div class="cleaning-stats-card" id="sp-result-card" style="display: none; margin-top: 1.25rem;">
+                    <div class="stats-header">
+                        <div class="stats-title-wrap">
+                            <div class="stats-icon-box">
+                                <svg class="stats-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                                    <polyline points="22 4 12 14.01 9 11.01"></polyline>
+                                </svg>
+                            </div>
+                            <div>
+                                <h3 class="stats-heading">Master Excel Generated &amp; Downloaded</h3>
+                                <p class="stats-subtext" id="sp-result-info">Cols A–BR (70 Columns) • Server temp files wiped</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="stats-metrics-grid">
+                        <div class="metric-box">
+                            <span class="metric-label">Sale Rows</span>
+                            <span class="metric-value text-success" id="sp-stat-sale-rows">0</span>
+                            <span class="metric-sub" id="sp-stat-sale-dups">0 duplicates skipped</span>
+                        </div>
+                        <div class="metric-box">
+                            <span class="metric-label">Purchase Rows</span>
+                            <span class="metric-value text-success" id="sp-stat-pur-rows">0</span>
+                            <span class="metric-sub" id="sp-stat-pur-dups">0 duplicates skipped</span>
+                        </div>
+                        <div class="metric-box">
+                            <span class="metric-label">Peak Server RAM</span>
+                            <span class="metric-value text-info" id="sp-stat-ram">0 MB</span>
+                            <span class="metric-sub">512 MB Render Safe</span>
+                        </div>
+                        <div class="metric-box">
+                            <span class="metric-label">Build Time</span>
+                            <span class="metric-value" id="sp-stat-duration">0.0s</span>
+                            <span class="metric-sub" id="sp-stat-fy">FY -</span>
+                        </div>
+                    </div>
                 </div>
             </section>
 

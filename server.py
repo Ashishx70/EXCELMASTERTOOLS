@@ -7,8 +7,11 @@ Engineered for Render (512MB RAM Limit) with strict disk-streamed processing.
 import os
 import sys
 import re
+import gc
+import time
 import uuid
 import tempfile
+import threading
 from typing import Any, Optional, Dict, List
 from fastapi import FastAPI, UploadFile, File, Form, HTTPException, BackgroundTasks
 from fastapi.responses import FileResponse, JSONResponse
@@ -17,6 +20,7 @@ from fastapi.staticfiles import StaticFiles
 import uvicorn
 
 from cleaner_engine import clean_single_register_streaming
+from sale_purchase_engine import build_sale_purchase_master_excel, get_financial_year
 
 DIRECTORY = os.path.dirname(os.path.abspath(__file__))
 PORT = int(os.environ.get("PORT", 8080))
@@ -180,6 +184,221 @@ async def clean_register_endpoint(
         safe_remove_file(output_path)
         print(f"[CLEANING ERROR] {e}", file=sys.stderr)
         raise HTTPException(status_code=500, detail=f"Cleaning failed: {str(e)}")
+
+
+# ==============================================================================
+# SALE & PURCHASE MASTER EXCEL BUILDER (ASYNC ZERO-RAM JOB API)
+# ==============================================================================
+SP_JOBS: Dict[str, Dict[str, Any]] = {}
+SP_JOBS_LOCK = threading.Lock()
+SP_JOB_TTL_SECONDS = 1200  # 20 minutes
+
+
+def _cleanup_expired_sp_jobs():
+    """Remove abandoned Sale & Purchase jobs and their temp files."""
+    now = time.time()
+    expired_ids = []
+    with SP_JOBS_LOCK:
+        for jid, info in list(SP_JOBS.items()):
+            if now - info.get("created_at", now) > SP_JOB_TTL_SECONDS:
+                expired_ids.append((jid, info.get("output_path"), info.get("input_paths", [])))
+                del SP_JOBS[jid]
+
+    for _, out_p, in_ps in expired_ids:
+        safe_remove_file(out_p)
+        for p in in_ps:
+            safe_remove_file(p)
+
+
+async def _stream_upload_to_disk(upload: UploadFile, dest_path: str):
+    """Stream UploadFile to disk in 1 MB chunks (< 1 MB RAM)."""
+    with open(dest_path, "wb") as f_out:
+        while True:
+            chunk = await upload.read(1048576)
+            if not chunk:
+                break
+            f_out.write(chunk)
+
+
+def _run_sp_job_worker(
+    job_id: str,
+    input_paths: Dict[str, str],
+    output_path: str
+):
+    """Background worker executing the Zero-RAM Sale & Purchase Excel pipeline."""
+    def _progress_cb(pct: int, stage: str):
+        with SP_JOBS_LOCK:
+            if job_id in SP_JOBS:
+                SP_JOBS[job_id]["progress"] = pct
+                SP_JOBS[job_id]["stage"] = stage
+
+    try:
+        with SP_JOBS_LOCK:
+            if job_id in SP_JOBS:
+                SP_JOBS[job_id]["status"] = "processing"
+                SP_JOBS[job_id]["progress"] = 5
+                SP_JOBS[job_id]["stage"] = "Starting Zero-RAM Excel Builder..."
+
+        stats = build_sale_purchase_master_excel(
+            sale_summary_path=input_paths["sale_summary"],
+            sale_details_path=input_paths["sale_details"],
+            purchase_details_path=input_paths["purchase_details"],
+            purchase_summary_path=input_paths.get("purchase_summary"),
+            output_filepath=output_path,
+            progress_callback=_progress_cb
+        )
+
+        with SP_JOBS_LOCK:
+            if job_id in SP_JOBS:
+                SP_JOBS[job_id]["status"] = "completed"
+                SP_JOBS[job_id]["progress"] = 100
+                SP_JOBS[job_id]["stage"] = "Excel ready for download!"
+                SP_JOBS[job_id]["stats"] = stats
+    except Exception as exc:
+        safe_remove_file(output_path)
+        print(f"[SALE-PURCHASE JOB ERROR] {job_id}: {exc}", file=sys.stderr)
+        with SP_JOBS_LOCK:
+            if job_id in SP_JOBS:
+                SP_JOBS[job_id]["status"] = "error"
+                SP_JOBS[job_id]["error"] = str(exc)
+                SP_JOBS[job_id]["stage"] = "Processing failed"
+    finally:
+        for p in input_paths.values():
+            safe_remove_file(p)
+        gc.collect()
+
+
+@app.post("/api/sale-purchase/start")
+async def start_sale_purchase_job(
+    sale_summary: UploadFile = File(...),
+    sale_details: UploadFile = File(...),
+    purchase_summary: UploadFile = File(...),
+    purchase_details: UploadFile = File(...),
+    output_filename: Optional[str] = Form(None)
+):
+    """
+    Accept 4 uploaded Excel files (.xls/.xlsx), stream them to temp disk,
+    and launch a background Zero-RAM build job (immune to Render 100s timeout).
+    """
+    _cleanup_expired_sp_jobs()
+
+    uploads = {
+        "sale_summary": sale_summary,
+        "sale_details": sale_details,
+        "purchase_summary": purchase_summary,
+        "purchase_details": purchase_details,
+    }
+
+    for key, uf in uploads.items():
+        if not uf or not uf.filename:
+            raise HTTPException(status_code=400, detail=f"Missing required file: {key}")
+        ext = os.path.splitext(uf.filename)[1].lower()
+        if ext not in (".xlsx", ".xlsm", ".xls"):
+            raise HTTPException(
+                status_code=400,
+                detail=f"Unsupported format for {key}: {ext}. Supported: .xlsx, .xlsm, .xls"
+            )
+
+    job_id = uuid.uuid4().hex
+    temp_dir = tempfile.gettempdir()
+    input_paths: Dict[str, str] = {}
+
+    try:
+        for key, uf in uploads.items():
+            ext = os.path.splitext(uf.filename)[1].lower()
+            dest = os.path.join(temp_dir, f"sp_in_{job_id}_{key}{ext}")
+            await _stream_upload_to_disk(uf, dest)
+            input_paths[key] = dest
+    except Exception as exc:
+        for p in input_paths.values():
+            safe_remove_file(p)
+        raise HTTPException(status_code=500, detail=f"Upload failed: {str(exc)}")
+
+    fy = get_financial_year()
+    if output_filename and output_filename.strip():
+        clean_name = re.sub(r"[^a-zA-Z0-9_.-]", "_", output_filename.strip())
+        if not clean_name.lower().endswith(".xlsx"):
+            clean_name = f"{clean_name}.xlsx"
+    else:
+        clean_name = f"Sale_Purchase_Master_{fy}.xlsx"
+
+    output_path = os.path.join(temp_dir, f"sp_out_{job_id}_{clean_name}")
+
+    with SP_JOBS_LOCK:
+        SP_JOBS[job_id] = {
+            "job_id": job_id,
+            "status": "queued",
+            "progress": 2,
+            "stage": "Files uploaded. Initializing engine...",
+            "stats": None,
+            "error": None,
+            "output_path": output_path,
+            "output_filename": clean_name,
+            "input_paths": list(input_paths.values()),
+            "created_at": time.time()
+        }
+
+    worker = threading.Thread(
+        target=_run_sp_job_worker,
+        args=(job_id, input_paths, output_path),
+        daemon=True
+    )
+    worker.start()
+
+    return {"job_id": job_id, "status": "queued", "output_filename": clean_name}
+
+
+@app.get("/api/sale-purchase/status/{job_id}")
+async def get_sale_purchase_status(job_id: str):
+    """Poll job progress without holding open long HTTP requests on Render."""
+    with SP_JOBS_LOCK:
+        info = SP_JOBS.get(job_id)
+        if not info:
+            raise HTTPException(status_code=404, detail="Job not found or expired.")
+        return {
+            "job_id": info["job_id"],
+            "status": info["status"],
+            "progress": info["progress"],
+            "stage": info["stage"],
+            "stats": info["stats"],
+            "error": info["error"],
+            "output_filename": info["output_filename"]
+        }
+
+
+def _finalize_sp_download(job_id: str, output_path: str):
+    """Cleanup generated Excel file and job record immediately after download."""
+    safe_remove_file(output_path)
+    with SP_JOBS_LOCK:
+        SP_JOBS.pop(job_id, None)
+    gc.collect()
+
+
+@app.get("/api/sale-purchase/download/{job_id}")
+async def download_sale_purchase_excel(job_id: str, background_tasks: BackgroundTasks):
+    """Download completed Sale & Purchase Master Excel and auto-wipe temp artifacts."""
+    with SP_JOBS_LOCK:
+        info = SP_JOBS.get(job_id)
+        if not info:
+            raise HTTPException(status_code=404, detail="Job not found or already downloaded.")
+        if info["status"] != "completed":
+            raise HTTPException(status_code=409, detail=f"Job is not completed (status: {info['status']}).")
+        output_path = info["output_path"]
+        out_filename = info["output_filename"]
+
+    if not output_path or not os.path.exists(output_path):
+        raise HTTPException(status_code=404, detail="Output file no longer exists on server.")
+
+    background_tasks.add_task(_finalize_sp_download, job_id, output_path)
+    return FileResponse(
+        path=output_path,
+        filename=safe_header(out_filename, "Sale_Purchase_Master.xlsx"),
+        media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        headers={
+            "Access-Control-Expose-Headers": "*",
+            "X-Output-Filename": safe_header(out_filename, "Sale_Purchase_Master.xlsx")
+        }
+    )
 
 
 # Mount Static Frontend (index.html, styles.css, app.js)

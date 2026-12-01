@@ -207,8 +207,10 @@
         modeZipConsolidator: document.getElementById('card-mode-zip-consolidator'),
         modeCustom: document.getElementById('card-mode-custom'),
         modeCleaner: document.getElementById('card-mode-cleaner'),
+        modeSalePurchase: document.getElementById('card-mode-sale-purchase'),
         customSettings: document.getElementById('custom-settings'),
         cleanerWorkspace: document.getElementById('cleaner-workspace'),
+        salePurchaseWorkspace: document.getElementById('sale-purchase-workspace'),
         zohoSubPanel: document.getElementById('zoho-sub-panel'),
         zohoActiveBadge: document.getElementById('zoho-active-badge'),
         zohoCardSubtag: document.getElementById('zoho-card-subtag'),
@@ -304,6 +306,7 @@
         setupZohoSubParts();
         setupErpSubParts();
         setupCleanerWorkspace();
+        setupSalePurchaseWorkspace();
         setupFileUploads();
         setupActions();
         updateOutputFilenameDefault();
@@ -354,7 +357,8 @@
             elements.modeAccountCenter,
             elements.modeZipConsolidator,
             elements.modeCustom,
-            elements.modeCleaner
+            elements.modeCleaner,
+            elements.modeSalePurchase
         ];
 
         modeCards.forEach(card => {
@@ -386,11 +390,19 @@
 
                 if (state.mode === 'cleaner') {
                     if (elements.cleanerWorkspace) elements.cleanerWorkspace.style.display = 'block';
+                    if (elements.salePurchaseWorkspace) elements.salePurchaseWorkspace.style.display = 'none';
+                    if (elements.uploadSection) elements.uploadSection.style.display = 'none';
+                    if (elements.queueContainer) elements.queueContainer.style.display = 'none';
+                    if (elements.exportSection) elements.exportSection.style.display = 'none';
+                } else if (state.mode === 'sale_purchase') {
+                    if (elements.cleanerWorkspace) elements.cleanerWorkspace.style.display = 'none';
+                    if (elements.salePurchaseWorkspace) elements.salePurchaseWorkspace.style.display = 'block';
                     if (elements.uploadSection) elements.uploadSection.style.display = 'none';
                     if (elements.queueContainer) elements.queueContainer.style.display = 'none';
                     if (elements.exportSection) elements.exportSection.style.display = 'none';
                 } else {
                     if (elements.cleanerWorkspace) elements.cleanerWorkspace.style.display = 'none';
+                    if (elements.salePurchaseWorkspace) elements.salePurchaseWorkspace.style.display = 'none';
                     if (elements.uploadSection) elements.uploadSection.style.display = 'block';
                     if (elements.cleaningStatsCard) elements.cleaningStatsCard.style.display = 'none';
 
@@ -1020,6 +1032,235 @@
             btnClean.addEventListener('click', () => {
                 if (!state.isProcessing) {
                     handleCleanSelectedFiles();
+                }
+            });
+        }
+    }
+
+    // Dedicated Sale & Purchase 4-File Master Excel Builder (Zero-RAM Async Job)
+    function setupSalePurchaseWorkspace() {
+        const spWorkspace = document.getElementById('sale-purchase-workspace');
+        if (!spWorkspace) return;
+
+        const spFiles = {
+            sale_summary: null,
+            sale_details: null,
+            purchase_summary: null,
+            purchase_details: null
+        };
+
+        const btnGenerate = document.getElementById('btn-sp-generate');
+        const btnClear = document.getElementById('btn-sp-clear');
+        const outFilenameInput = document.getElementById('sp-output-filename');
+        const progressBox = document.getElementById('sp-progress-box');
+        const progressText = document.getElementById('sp-progress-text');
+        const progressPct = document.getElementById('sp-progress-pct');
+        const progressFill = document.getElementById('sp-progress-fill');
+        const resultCard = document.getElementById('sp-result-card');
+
+        if (outFilenameInput) {
+            outFilenameInput.value = `Sale_Purchase_Master_${getTimestampString()}`;
+        }
+
+        function checkAllSpReady() {
+            const allPresent = Object.values(spFiles).every(f => f !== null);
+            if (btnGenerate) {
+                btnGenerate.disabled = !allPresent || state.isProcessing;
+            }
+        }
+
+        function updateSpProgress(pct, text) {
+            if (progressBox) progressBox.style.display = 'block';
+            if (progressFill) progressFill.style.width = `${Math.min(100, Math.max(0, pct))}%`;
+            if (progressPct) progressPct.textContent = `${Math.min(100, Math.max(0, pct))}%`;
+            if (progressText) progressText.textContent = text;
+        }
+
+        function setSpSlotFile(key, file, card) {
+            spFiles[key] = file;
+            card.classList.add('has-file');
+            const fileMeta = card.querySelector('.slot-file-meta');
+            const filenameEl = card.querySelector('.slot-filename');
+            const filesizeEl = card.querySelector('.slot-filesize');
+            if (fileMeta) fileMeta.style.display = 'inline-flex';
+            if (filenameEl) filenameEl.textContent = file.name;
+            if (filesizeEl) filesizeEl.textContent = formatBytes(file.size);
+            checkAllSpReady();
+        }
+
+        function clearSpSlot(key, card) {
+            spFiles[key] = null;
+            card.classList.remove('has-file');
+            const fileInput = card.querySelector('.sp-file-input');
+            const fileMeta = card.querySelector('.slot-file-meta');
+            if (fileInput) fileInput.value = '';
+            if (fileMeta) fileMeta.style.display = 'none';
+            checkAllSpReady();
+        }
+
+        const spCards = spWorkspace.querySelectorAll('.sp-slot-card');
+        spCards.forEach(card => {
+            const key = card.getAttribute('data-sp-key');
+            const fileInput = card.querySelector('.sp-file-input');
+            const removeBtn = card.querySelector('.btn-slot-remove');
+
+            card.addEventListener('click', (e) => {
+                if (e.target.closest('.btn-slot-remove')) return;
+                if (fileInput) fileInput.click();
+            });
+
+            if (fileInput) {
+                fileInput.addEventListener('change', (e) => {
+                    if (e.target.files && e.target.files.length > 0) {
+                        setSpSlotFile(key, e.target.files[0], card);
+                    }
+                });
+            }
+
+            if (removeBtn) {
+                removeBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    clearSpSlot(key, card);
+                });
+            }
+
+            ['dragenter', 'dragover'].forEach(evtName => {
+                card.addEventListener(evtName, (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    card.classList.add('dragover');
+                });
+            });
+
+            ['dragleave', 'drop'].forEach(evtName => {
+                card.addEventListener(evtName, (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    card.classList.remove('dragover');
+                });
+            });
+
+            card.addEventListener('drop', (e) => {
+                const dt = e.dataTransfer;
+                if (dt && dt.files && dt.files.length > 0) {
+                    const file = dt.files[0];
+                    const ext = (file.name.split('.').pop() || '').toLowerCase();
+                    if (['xlsx', 'xlsm', 'xls'].includes(ext)) {
+                        setSpSlotFile(key, file, card);
+                    } else {
+                        showToast(`Unsupported file type: .${ext}. Please select .xlsx or .xls`, 'error');
+                    }
+                }
+            });
+        });
+
+        if (btnClear) {
+            btnClear.addEventListener('click', () => {
+                if (state.isProcessing) return;
+                spCards.forEach(card => clearSpSlot(card.getAttribute('data-sp-key'), card));
+                if (progressBox) progressBox.style.display = 'none';
+                if (resultCard) resultCard.style.display = 'none';
+                showToast('All 4 Sale & Purchase file slots cleared.', 'info');
+            });
+        }
+
+        if (btnGenerate) {
+            btnGenerate.addEventListener('click', async () => {
+                if (state.isProcessing) return;
+                if (!Object.values(spFiles).every(Boolean)) {
+                    showToast('Please select all 4 Excel files first.', 'error');
+                    return;
+                }
+
+                state.isProcessing = true;
+                checkAllSpReady();
+                if (resultCard) resultCard.style.display = 'none';
+
+                try {
+                    updateSpProgress(5, 'Uploading 4 Excel files to Zero-RAM engine...');
+                    const formData = new FormData();
+                    formData.append('sale_summary', spFiles.sale_summary);
+                    formData.append('sale_details', spFiles.sale_details);
+                    formData.append('purchase_summary', spFiles.purchase_summary);
+                    formData.append('purchase_details', spFiles.purchase_details);
+
+                    const rawOutName = outFilenameInput ? outFilenameInput.value.trim() : '';
+                    if (rawOutName) {
+                        formData.append('output_filename', rawOutName);
+                    }
+
+                    const startResp = await fetch('/api/sale-purchase/start', {
+                        method: 'POST',
+                        body: formData
+                    });
+
+                    if (!startResp.ok) {
+                        const errPayload = await startResp.json().catch(() => ({}));
+                        throw new Error(errPayload.detail || `Upload failed (${startResp.status})`);
+                    }
+
+                    const startData = await startResp.json();
+                    const jobId = startData.job_id;
+                    const outName = startData.output_filename || 'Sale_Purchase_Master.xlsx';
+
+                    // Poll async background job status (prevents Render 100s HTTP timeout)
+                    let finalStatus = null;
+                    while (true) {
+                        await new Promise(resolve => setTimeout(resolve, 1200));
+                        const statusResp = await fetch(`/api/sale-purchase/status/${encodeURIComponent(jobId)}`);
+                        if (!statusResp.ok) {
+                            throw new Error(`Status check failed (${statusResp.status})`);
+                        }
+                        const statusData = await statusResp.json();
+                        updateSpProgress(statusData.progress || 10, statusData.stage || 'Processing...');
+
+                        if (statusData.status === 'completed') {
+                            finalStatus = statusData;
+                            break;
+                        }
+                        if (statusData.status === 'error') {
+                            throw new Error(statusData.error || 'Excel build failed on server.');
+                        }
+                    }
+
+                    updateSpProgress(99, 'Downloading Master Excel...');
+                    const dlResp = await fetch(`/api/sale-purchase/download/${encodeURIComponent(jobId)}`);
+                    if (!dlResp.ok) {
+                        throw new Error(`Download failed (${dlResp.status})`);
+                    }
+
+                    const excelBlob = await dlResp.blob();
+                    downloadBlob(excelBlob, outName);
+
+                    updateSpProgress(100, 'Completed & Downloaded!');
+                    const stats = (finalStatus && finalStatus.stats) || {};
+                    const elSaleRows = document.getElementById('sp-stat-sale-rows');
+                    const elSaleDups = document.getElementById('sp-stat-sale-dups');
+                    const elPurRows = document.getElementById('sp-stat-pur-rows');
+                    const elPurDups = document.getElementById('sp-stat-pur-dups');
+                    const elRam = document.getElementById('sp-stat-ram');
+                    const elDur = document.getElementById('sp-stat-duration');
+                    const elFy = document.getElementById('sp-stat-fy');
+                    const elInfo = document.getElementById('sp-result-info');
+
+                    if (elSaleRows) elSaleRows.textContent = (stats.sale_count || 0).toLocaleString();
+                    if (elSaleDups) elSaleDups.textContent = `${(stats.sale_duplicates || 0).toLocaleString()} duplicates skipped`;
+                    if (elPurRows) elPurRows.textContent = (stats.purchase_count || 0).toLocaleString();
+                    if (elPurDups) elPurDups.textContent = `${(stats.purchase_duplicates || 0).toLocaleString()} duplicates skipped`;
+                    if (elRam) elRam.textContent = `${Number(stats.memory_peak_mb || 0).toFixed(1)} MB`;
+                    if (elDur) elDur.textContent = `${Number(stats.duration_seconds || 0).toFixed(2)}s`;
+                    if (elFy) elFy.textContent = `Sheet: ${stats.financial_year || '-'}`;
+                    if (elInfo) elInfo.textContent = `${outName} • Cols A–BR (70 Columns) • Server temp wiped`;
+
+                    if (resultCard) resultCard.style.display = 'block';
+                    showToast(`Master Excel downloaded: ${outName}`, 'success');
+                } catch (err) {
+                    console.error('Sale & Purchase Builder error:', err);
+                    updateSpProgress(0, `Error: ${err.message}`);
+                    showToast(err.message || 'Failed to generate Excel.', 'error');
+                } finally {
+                    state.isProcessing = false;
+                    checkAllSpReady();
                 }
             });
         }

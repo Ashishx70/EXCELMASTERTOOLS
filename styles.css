@@ -423,6 +423,16 @@ body.light-theme {
     color: #7c3aed;
 }
 
+.mode-pill.sp-pill {
+    background: rgba(16, 185, 129, 0.12);
+    color: #047857;
+}
+
+.mode-icon-box.sp-icon-box {
+    background: rgba(16, 185, 129, 0.08);
+    color: #047857;
+}
+
 .zoho-subtag-pill {
     background: rgba(16, 185, 129, 0.12);
     color: var(--accent-emerald);
@@ -1828,17 +1838,73 @@ body.light-theme {
     min-height: 62px;
 }
 
-.register-slot-card:hover {
+.sp-slot-card {
+    background: #ffffff;
+    border: 1.5px dashed var(--border-color);
+    border-radius: var(--radius-md);
+    padding: 0.75rem 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    position: relative;
+    min-height: 70px;
+}
+
+.register-slot-card:hover,
+.sp-slot-card:hover {
     border-color: rgba(99, 102, 241, 0.45);
     background: #f8fafc;
     transform: translateY(-1px);
     box-shadow: 0 3px 10px rgba(15, 23, 42, 0.04);
 }
 
-.register-slot-card.has-file {
+.register-slot-card.has-file,
+.sp-slot-card.has-file {
     border-style: solid;
     border-color: #10b981;
     background: rgba(16, 185, 129, 0.03);
+}
+
+.sp-slot-card.dragover {
+    border-color: var(--accent-indigo);
+    background: rgba(99, 102, 241, 0.04);
+}
+
+.sp-workspace-section {
+    margin-top: 1.5rem;
+    padding: 1.75rem;
+}
+
+.sp-bottom-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--border-color);
+}
+
+.sp-left-controls {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+}
+
+.sp-filename-wrap {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+}
+
+.sp-filename-wrap label {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+    white-space: nowrap;
 }
 
 .slot-left-badge {
